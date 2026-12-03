@@ -1,7 +1,8 @@
-"""Opt-in mirror of GitHub's anonymous, publicly visible contribution calendar.
+"""Opt-in aggregate contribution calendar using GitHub's documented GraphQL API.
 
-No tokens, cookies, repository permissions, third-party endpoints or raw response files.
-GitHub's HTML calendar is not a supported API; fail closed if its format changes.
+The production source uses the ephemeral read-only profile repository installation
+token; no personal token, private repository access, raw response storage, or
+third-party telemetry services. Retired HTML parsing is diagnostic-only.
 """
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
@@ -172,7 +173,7 @@ def fetch_html(start=None, end=None):
         raise CalendarError('Public calendar exceeds size limit')
     return body.decode('utf-8')
 
-def fetch_calendar(end):
+def fetch_html_calendar(end):
     start=end-timedelta(days=DAYS-1)
     # GitHub's undocumented fragment can interpret cross-year bounds differently.
     # Each alternate request must independently pass strict date/count validation.
@@ -251,6 +252,10 @@ def fetch_graphql_calendar(end, token):
         raise CalendarError('GraphQL calendar exceeds size limit')
     return parse_graphql_calendar(json.loads(raw),end)
 
+def fetch_calendar(end):
+    # Deliberately no fallback to the undocumented HTML source.
+    return fetch_graphql_calendar(end,os.getenv('FIRST_CONTACT_CALENDAR_TOKEN',''))
+
 def render_calendar(days):
     dates = sorted(days)
     if len(dates) != DAYS or any(d != dates[0]+timedelta(days=i) for i,d in enumerate(dates)):
@@ -271,15 +276,15 @@ def render_calendar(days):
         art=f'<path d="M{x:.1f} {y:.1f}l13 -.5 10 7 -13 .5Z" fill="#163c34" stroke="#3b7e6c" stroke-width=".5"/>'
         if n:
             art+=f'<path d="M{x:.1f} {top:.1f}l13 -.5v{height:.1f}l-13 .5Z" fill="url(#tower)"/><path d="M{x+13:.1f} {top-.5:.1f}l10 7v{height:.1f}l-10 -7Z" fill="#21695a"/><path d="M{x:.1f} {top:.1f}l13 -.5 10 7 -13 .5Z" fill="#c0ffe7"/>'
-        tiles.append((y,f'<g class="calendar-cell"><title>{day}: {n} publicly visible contributions</title>{art}</g>'))
+        tiles.append((y,f'<g class="calendar-cell"><title>{day}: {n} profile contributions</title>{art}</g>'))
     scene=''.join(tile for _,tile in sorted(tiles))
     craft='''<g class="collector"><path d="M105 154L65 242H165L125 154Z" fill="url(#tractor)"/><ellipse cx="115" cy="132" rx="24" ry="15" fill="#528c80" stroke="#b1ffe3"/><ellipse cx="115" cy="145" rx="55" ry="12" fill="#9bbfbb" stroke="#d2fff2"/><ellipse cx="115" cy="154" rx="20" ry="4" fill="#aaffc9"/><g fill="#e0fff2"><circle cx="85" cy="146" r="2"/><circle cx="99" cy="149" r="2"/><circle cx="131" cy="149" r="2"/><circle cx="145" cy="146" r="2"/></g></g>'''
     style='''<defs><linearGradient id="tractor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8cffcf" stop-opacity=".65"/><stop offset="1" stop-color="#4dffa7" stop-opacity="0"/></linearGradient><style>@media(prefers-reduced-motion:no-preference){.collector{animation:traverse 12s ease-in-out 2}}@keyframes traverse{0%{transform:translateX(0)}50%{transform:translateX(720px) translateY(-20px)}100%{transform:translateX(0)}}</style></defs>'''
     art=style+txt(35,80,f'{total:,} CONTRIBUTIONS',24,fill='#b8ffdc')+txt(465,80,f'{active} ACTIVE DAYS',20)+txt(755,80,f'PEAK {peak:,}',20)+scene+craft
     art+=txt(35,395,f'{dates[0]} — {dates[-1]}  /  364 COMPLETE CALENDAR DAYS',15)
-    art+=txt(35,423,'PUBLIC PROFILE COUNTS ONLY // TOWER HEIGHT RELATIVE TO PEAK',14)
+    art+=txt(35,423,'LIMITED-ACCESS PROFILE COUNTS // TOWER HEIGHT RELATIVE TO PEAK',14)
     art+=txt(35,448,'MAY INCLUDE SHARED ANONYMIZED PRIVATE ACTIVITY; NOT A COMMIT COUNT',13)
-    return panel('Publicly visible profile contribution intelligence','00 / ANOMALOUS SIGNAL INTELLIGENCE',475,art)
+    return panel('Limited-access profile contribution intelligence','00 / ANOMALOUS SIGNAL INTELLIGENCE',475,art)
 
 def inactive(reason):
     return panel('Profile calendar mirror inactive','00 / ANOMALOUS SIGNAL INTELLIGENCE',172,
@@ -295,7 +300,7 @@ def write_calendar(root, enabled, end):
             days=fetch_calendar(end)
             svg=render_calendar(days)
             summary=('# Profile contribution intelligence\n\n'
-                     f'Publicly visible GitHub profile counts, {min(days)} through {max(days)} '
+                     f'GitHub profile calendar counts from a repository-limited API viewer, {min(days)} through {max(days)} '
                      f'(364 complete calendar days).\n\n- Contributions: {sum(days.values())}\n'
                      f'- Active days: {sum(n>0 for n in days.values())}\n'
                      f'- Peak daily contributions: {max(days.values())}\n\n'
@@ -316,7 +321,7 @@ def main():
     end=datetime.now(timezone.utc).date()-timedelta(days=1)
     if sys.argv[1:] == ['--probe-graphql']:
         try:
-            fetch_graphql_calendar(end,os.getenv('FIRST_CONTACT_CALENDAR_TOKEN',''))
+            ET.fromstring(render_calendar(fetch_calendar(end)))
         except Exception as exc:
             allowed={'GraphQL calendar unavailable','Invalid GraphQL calendar structure','Invalid GraphQL calendar day','Invalid GraphQL calendar date coverage','Invalid GraphQL calendar count','Incomplete GraphQL calendar','GraphQL calendar total mismatch','Repository installation token unavailable','Unexpected GraphQL calendar response','GraphQL calendar exceeds size limit','Unexpected calendar redirect'}
             reason=str(exc) if isinstance(exc,CalendarError) and str(exc) in allowed else ('HTTP status '+str(int(exc.code)) if isinstance(exc,urllib.error.HTTPError) else 'Unrecognized API response')
@@ -325,9 +330,9 @@ def main():
         print('Limited-access GraphQL calendar compatibility: passed')
         return 0
     if sys.argv[1:] == ['--probe']:
-        # Read-only source compatibility check. No counts, dates or raw HTML are written or printed.
+        # Retired HTML source diagnostic, never part of the production refresh or CI gate.
         try:
-            fetch_calendar(end)
+            fetch_html_calendar(end)
         except Exception as exc:
             allowed = {'Contribution count outside accepted bounds','Missing calendar cell identity','Invalid calendar date','Duplicate calendar cell','Invalid calendar intensity','Nested calendar tooltip','Duplicate tooltip identity','Incomplete tooltip','Incomplete public calendar','Missing or conflicting explicit daily count','Missing explicit daily count','Conflicting explicit daily count','Unrecognized daily tooltip count','Unrecognized daily count label','Invalid explicit count attribute','Count and intensity disagree','Unexpected calendar redirect','Unexpected public calendar response','Public calendar exceeds size limit'}
             if isinstance(exc, CalendarError) and str(exc) in allowed:
