@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 import os
+import json
 import re
 import sys
 import urllib.error
@@ -192,6 +193,64 @@ def fetch_calendar(end):
     second=parse_range(fetch_html(boundary+timedelta(days=1),end),boundary+timedelta(days=1),end)
     return {**first,**second}
 
+
+GRAPHQL_QUERY = """query PublicCalendar($login: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $login) {
+    contributionsCollection(from: $from, to: $to) {
+      contributionCalendar {
+        totalContributions
+        weeks { contributionDays { date contributionCount } }
+      }
+    }
+  }
+}"""
+
+def parse_graphql_calendar(payload, end):
+    if not isinstance(payload,dict) or payload.get('errors'):
+        raise CalendarError('GraphQL calendar unavailable')
+    try:
+        calendar=payload['data']['user']['contributionsCollection']['contributionCalendar']
+        rows=[day for week in calendar['weeks'] for day in week['contributionDays']]
+        total=calendar['totalContributions']
+    except (KeyError, TypeError):
+        raise CalendarError('Invalid GraphQL calendar structure') from None
+    start=end-timedelta(days=DAYS-1)
+    result={}
+    for row in rows:
+        try:
+            day=date.fromisoformat(row['date'])
+            count=row['contributionCount']
+        except (KeyError, TypeError, ValueError):
+            raise CalendarError('Invalid GraphQL calendar day') from None
+        if day in result or not start <= day <= end:
+            raise CalendarError('Invalid GraphQL calendar date coverage')
+        if type(count) is not int or not 0 <= count <= 1_000_000:
+            raise CalendarError('Invalid GraphQL calendar count')
+        result[day]=count
+    if len(result)!=DAYS:
+        raise CalendarError('Incomplete GraphQL calendar')
+    if type(total) is not int or total!=sum(result.values()):
+        raise CalendarError('GraphQL calendar total mismatch')
+    return result
+
+def fetch_graphql_calendar(end, token):
+    if not token or not token.startswith('ghs_'):
+        raise CalendarError('Repository installation token unavailable')
+    start=end-timedelta(days=DAYS-1)
+    body=json.dumps({'query':GRAPHQL_QUERY,'variables':{
+        'login':OWNER,'from':start.isoformat()+'T00:00:00Z',
+        'to':end.isoformat()+'T23:59:59Z'}}).encode('utf-8')
+    request=urllib.request.Request('https://api.github.com/graphql',data=body,headers={
+        'Authorization':'Bearer '+token,'Content-Type':'application/json',
+        'Accept':'application/json','User-Agent':'FirstContactPublicCalendar/1.0'})
+    with urllib.request.build_opener(NoRedirect()).open(request,timeout=20) as response:
+        if response.status != 200 or response.headers.get_content_type() != 'application/json':
+            raise CalendarError('Unexpected GraphQL calendar response')
+        raw=response.read(MAX_BYTES+1)
+    if len(raw)>MAX_BYTES:
+        raise CalendarError('GraphQL calendar exceeds size limit')
+    return parse_graphql_calendar(json.loads(raw),end)
+
 def render_calendar(days):
     dates = sorted(days)
     if len(dates) != DAYS or any(d != dates[0]+timedelta(days=i) for i,d in enumerate(dates)):
@@ -255,6 +314,16 @@ def write_calendar(root, enabled, end):
 
 def main():
     end=datetime.now(timezone.utc).date()-timedelta(days=1)
+    if sys.argv[1:] == ['--probe-graphql']:
+        try:
+            fetch_graphql_calendar(end,os.getenv('FIRST_CONTACT_CALENDAR_TOKEN',''))
+        except Exception as exc:
+            allowed={'GraphQL calendar unavailable','Invalid GraphQL calendar structure','Invalid GraphQL calendar day','Invalid GraphQL calendar date coverage','Invalid GraphQL calendar count','Incomplete GraphQL calendar','GraphQL calendar total mismatch','Repository installation token unavailable','Unexpected GraphQL calendar response','GraphQL calendar exceeds size limit','Unexpected calendar redirect'}
+            reason=str(exc) if isinstance(exc,CalendarError) and str(exc) in allowed else ('HTTP status '+str(int(exc.code)) if isinstance(exc,urllib.error.HTTPError) else 'Unrecognized API response')
+            print('Limited-access GraphQL calendar compatibility: unavailable — '+reason)
+            return 1
+        print('Limited-access GraphQL calendar compatibility: passed')
+        return 0
     if sys.argv[1:] == ['--probe']:
         # Read-only source compatibility check. No counts, dates or raw HTML are written or printed.
         try:
