@@ -41,10 +41,12 @@ class ProfileCalendarTests(unittest.TestCase):
         html=fixture().replace('<html>','<html><td class="ContributionCalendar-day"></td><td class="ContributionCalendar-day" id="padding"></td>')
         self.assertEqual(c.parse_calendar(html,END),c.parse_calendar(fixture(),END))
 
-    def test_activity_without_date_rejected(self):
-        html=fixture().replace('<html>','<html><td class="ContributionCalendar-day" data-level="0"></td>')
+    def test_undated_legend_cannot_supply_activity_or_missing_date(self):
+        legend='<div class="ContributionCalendar-day" data-level="4"></div><td class="ContributionCalendar-day" data-level="0"></td>'
+        html=fixture().replace('<html>','<html>'+legend)
+        self.assertEqual(c.parse_calendar(html,END),c.parse_calendar(fixture(),END))
         with self.assertRaises(c.CalendarError):
-            c.parse_calendar(html,END)
+            c.parse_calendar(fixture(omit=START).replace('<html>','<html>'+legend),END)
 
     def test_idless_cell_requires_explicit_count(self):
         html=fixture().replace('id="d0"','aria-label="No contributions on December 1st."')
