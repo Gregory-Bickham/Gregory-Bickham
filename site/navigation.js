@@ -95,7 +95,7 @@
     {id:"horizon",name:"Event Horizon Observatory",x:690,y:112,description:"Remote observation sector on the edge of the horizon."},
     {id:"nebula",name:"Emerald Nebula",x:735,y:355,description:"Emerald cloud research sector. Observation coordinates available."},
     {id:"archive",name:"Archive Moon",x:200,y:370,description:"Lunar archive and research records outpost."},
-    {id:"anomaly",name:"Anomaly Sector 51",x:475,y:85,description:"Unidentified signal detected. Sector inspection authorized."}
+    {id:"anomaly",name:"Anomaly Sector 51",x:475,y:85,description:"Unidentified signal detected. Sector inspection authorized. BV-007 response: EMERALD SIGNAL."}
   ];
   let repos=null,mode="celestial",selected="station",zoom=1,course=null;
   const svg=$("star-map"), ns="http://www.w3.org/2000/svg",dest=$("destination");
@@ -125,6 +125,7 @@
   }
   function inspect(){
     const p=selectedPoint(),link=$("repository-link");
+    if(mode==="celestial"&&p?.id==="anomaly")window.dispatchEvent(new CustomEvent("fc-vault-discovery",{detail:"sector"}));
     $("destination-title").textContent=p?.name||"No destination available";
     $("destination-report").textContent=p?.description||"The public repository snapshot is unavailable or empty.";
     link.hidden=!p?.repo;

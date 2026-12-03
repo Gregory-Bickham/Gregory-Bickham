@@ -33,3 +33,7 @@ See [SITE.md](SITE.md). The static build adds a validated public repository cons
 ## PR #6 flight simulator
 
 See [SITE.md](SITE.md). The allowlisted site now includes two local flight scripts. Core tests run with Node's built-in test runner; browser tests exercise the game on loopback only. No additional credentials, infrastructure, telemetry access or runtime services.
+
+## PR #7 BLACK VAULT
+
+See [SITE.md](SITE.md). Two allowlisted local scripts implement the public puzzle state and interface. Node core tests and disposable loopback browser checks cover progression, hidden commands and discovery persistence. The archive is not a real security boundary. No new credentials, APIs, infrastructure or tracking.

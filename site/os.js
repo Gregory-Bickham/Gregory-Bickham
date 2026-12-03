@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const modules = ["command","telemetry","archives","craft","terminal","stars","abduction"];
+  const modules = ["command","telemetry","archives","craft","terminal","stars","abduction","vault"];
   const $ = id => document.getElementById(id);
   const sections = modules.map($);
   const links = Array.from(document.querySelectorAll("[data-module]"));
@@ -125,6 +125,8 @@
     craft: () => {navigate("craft");return "Craft systems opened.";},
     stars: () => {navigate("stars");return "Star navigation opened.";},
     abduct: () => {navigate("abduction");return "Flight simulator opened.";},
+    blackvault: () => {window.dispatchEvent(new CustomEvent("fc-vault-discovery",{detail:"terminal"}));navigate("vault");return "BLACK VAULT // UPLINK ESTABLISHED";},
+    intercept: () => "BV-007 // Four transmissions await. The archive name is your command.",
     signal: () => "INTERCEPTED SIGNAL // 004\nTHE TECHNOLOGY IS OUT THERE.",
     clear: () => {log.replaceChildren();return "[OK] Console cleared.";}
   };

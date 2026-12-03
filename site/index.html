@@ -14,6 +14,8 @@
 <script defer src="navigation.js"></script>
 <script defer src="flight-core.js"></script>
 <script defer src="flight.js"></script>
+<script defer src="vault-core.js"></script>
+<script defer src="vault.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to command interface</a>
@@ -23,7 +25,7 @@
 </header>
 <div class="layout">
 <aside class="sidebar">
-<p class="eyebrow">COMMAND MODULES / 006</p>
+<p class="eyebrow">COMMAND MODULES / 007</p>
 <nav aria-label="Command modules">
 <a href="#command" data-module="command"><span aria-hidden="true">01</span> Command center</a>
 <a href="#telemetry" data-module="telemetry"><span aria-hidden="true">02</span> Live telemetry</a>
@@ -79,7 +81,7 @@
 <details><summary>FC-001 / Systems engineering</summary><p>Secure web systems, automated regression verification and reliable infrastructure. Research focus: robust, maintainable software.</p></details>
 <details><summary>FC-002 / Commercial technology</summary><p>Independent product development, e-commerce and practical engineering.</p><p><a href="https://gregbfishin.com">Public Greg B’ Fishin’ website</a></p></details>
 <details><summary>FC-003 / Advanced research</summary><p>Advanced aerospace concepts, unconventional physics and speculative extraterrestrial technology.</p></details>
-<details><summary>FC-004 / Intercepted signal</summary><p class="code">VJG VGEJPQNQIA KU QWV VJGTG</p><p>Shift each letter two places back. Additional transmissions may be found through the terminal.</p></details>
+<details><summary>FC-004 / Intercepted signal</summary><p class="code">VJG VGEJPQNQIA KU QWV VJGTG</p><p>Shift each letter two places back. Additional transmissions may be found through the terminal. The command is the name of the restricted archive: blackvault.</p></details>
 <img class="archive-art" src="assets/engineering.svg" alt="Engineering division insignias." loading="lazy">
 </section>
 <section id="craft" class="module" aria-labelledby="craft-title">
@@ -139,6 +141,20 @@
 <article class="inspection"><h3>Pilot debriefing</h3><p id="game-debrief">Awaiting first sortie.</p><p id="game-storage">Personal records are stored on this device when browser storage is available.</p><button id="game-clear" type="button">Clear local high score</button></article>
 </div>
 <p id="game-unavailable" class="notice" hidden>Flight console unavailable on this device.</p>
+</section>
+<section id="vault" class="module" aria-labelledby="vault-title" hidden>
+<div class="section-head"><div><p class="eyebrow">MODULE 08 / RESTRICTED ARCHIVE</p><h2 id="vault-title" tabindex="-1">Project BLACK VAULT</h2></div><span class="tag">CLEARANCE PROTOCOL</span></div>
+<noscript><p class="notice">The transmission decoder requires JavaScript.</p></noscript>
+<div id="vault-console" hidden>
+<div class="vault-header"><p class="eyebrow">INTERCEPT NETWORK / BV-007</p><h3>THE SIGNAL WAS NEVER LOST.</h3><p>Four transmissions. One sequence. Recover the fragments in order to unlock the final dossier.</p></div>
+<div class="metrics"><div class="instrument"><p>Clearance</p><output id="vault-clearance">Observer</output></div><div class="instrument"><p>Transmissions decoded</p><output id="vault-count">0 / 4</output></div><div class="instrument"><p>Discoveries</p><output id="vault-discoveries">0 / 3</output></div></div>
+<p class="notice" id="vault-storage">Discovery progress is stored on this device.</p>
+<article class="inspection"><h3 id="vault-puzzle-title">Relay intercept</h3><p id="vault-cipher" class="vault-cipher"></p><form id="vault-form"><label for="vault-answer">Decoded transmission</label><div class="terminal-entry"><input id="vault-answer" maxlength="120" autocomplete="off" spellcheck="false" required><button type="submit">Decode</button></div></form><div class="control-bank"><button type="button" id="vault-hint">Reveal hint</button></div><p id="vault-hint-text" hidden></p><p id="vault-feedback" class="notice" role="status">Awaiting transmission.</p></article>
+<details id="glyph-reference"><summary>Extraterrestrial glyph reference / G-series</summary><p>Each mark has a unique G-number and corresponding letter. The visual marks and printed equivalents represent the same alphabet.</p><div id="glyph-grid" class="glyph-grid" aria-label="Glyph alphabet"></div></details>
+<article class="inspection"><h3>Recovered dossiers</h3><div id="vault-dossiers"></div></article>
+<article class="inspection"><h3>Discovery record</h3><div id="vault-achievements"></div><button type="button" id="vault-reset">Reset local discovery progress</button><div id="vault-reset-confirm" hidden><p>Erase this device's archive progress?</p><button type="button" id="vault-reset-yes">Reset progress</button> <button type="button" id="vault-reset-no">Cancel</button></div></article>
+<a href="#archives">Return to research archives</a>
+</div>
 </section>
 <footer><p>PROJECT FIRST CONTACT // INTERACTIVE SCIENCE-FICTION EXPERIENCE</p><p>THE TECHNOLOGY IS OUT THERE.</p><a href="https://github.com/Gregory-Bickham/Gregory-Bickham">Public source repository</a></footer>
 </main>
