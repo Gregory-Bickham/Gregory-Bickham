@@ -78,6 +78,16 @@ class ProfileCalendarTests(unittest.TestCase):
         with self.assertRaises(c.CalendarError):
             c.tooltip_count('2 contributions; 3 contributions')
 
+    def test_split_tooltip_nodes(self):
+        html=fixture().replace('1,234 contributions on December 1st.','<span>1,234</span><span>contributions</span><span>on December 1st.</span>')
+        self.assertEqual(c.parse_calendar(html,END)[START+timedelta(days=1)],1234)
+
+    def test_diagnostic_only_reports_redacted_structure(self):
+        shape=c.tooltip_shape('1234 contributions on December 1st SECRET')
+        self.assertEqual(shape,'[value] contributions on [redacted] [value] [redacted] [redacted]')
+        self.assertNotIn('1234',shape)
+        self.assertNotIn('SECRET',shape)
+
     def test_missing_date_fails(self):
         with self.assertRaises(c.CalendarError):
             c.parse_calendar(fixture(omit=START),END)
