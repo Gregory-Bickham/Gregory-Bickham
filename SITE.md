@@ -1,4 +1,4 @@
-# First Contact OS / PR #4
+# First Contact OS / PR #5
 
 Static fictional command interface. No authentication, actual clearance, remote shell, analytics, cookies, external runtime dependencies or private repository access. Only predefined local terminal commands; no evaluation of user-entered code. The local motion toggle selects generated static SVGs as well as disabling CSS animation. Native reduced-motion settings take priority.
 
@@ -22,4 +22,12 @@ The deployment workflow is gated by the variable and restricted to this reposito
 
 ## Acceptance
 
-Confirm desktop/mobile layout, introduction or reduced-motion bypass, module navigation, archive details, predefined terminal commands, malicious-looking input as plain text, missing snapshot fallback and accessible text reports. Browser CI runs only on a disposable loopback server. Production Pages publication and visual review are owner acceptance gates. PR #5 interactive star maps/craft manipulation, PR #6 mini-game and PR #7 expanded archives are not part of this increment.
+Confirm desktop/mobile layout, introduction or reduced-motion bypass, module navigation, archive details, predefined terminal commands, malicious-looking input as plain text, missing snapshot fallback and accessible text reports. Browser CI runs only on a disposable loopback server. Production Pages publication and visual review are owner acceptance gates. PR #6 mini-game and PR #7 expanded archives remain outside this increment.
+
+## Interactive spacecraft and star maps
+
+The Craft systems module renders a local three-dimensional polygon mesh using Canvas 2D perspective projection and depth sorting, with drag rotation, labeled rotation/tilt/zoom controls, reset and four selectable fictional components. No WebGL, external libraries, real technical specifications or physical simulation are required. The static craft diagram remains available when JavaScript or Canvas is unavailable. The interactive view is manually controlled, with no automatic motion.
+
+Star navigation provides two separate simulated sectors: fictional celestial destinations and a public repository constellation. The build derives `repositories.json` exclusively from the already-published public-only intelligence report; malformed, duplicate, missing or inconsistent records fail closed. Repository names are validated and links use the fixed public profile owner. The display shows at most 20 public repositories, with the complete published text report still available. Coordinates, course plotting and scanning are fictional, with no network navigation or real sensor data. Selectable destination controls provide a keyboard equivalent to clicking map nodes. The site uses no new remote runtime resources or private repository permissions.
+
+Browser acceptance: rotate and zoom the craft, select each component, inspect a celestial destination, plot a course, scan, switch to the public constellation and verify the repository links. Check desktop and mobile sizing, reduced-motion behavior and the static fallback. No additional owner configuration is necessary: the already-enabled Pages workflow publishes trusted main after merge.
