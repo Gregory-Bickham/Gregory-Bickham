@@ -37,6 +37,22 @@ class ProfileCalendarTests(unittest.TestCase):
         self.assertEqual(sum(days.values()),1235)
         self.assertEqual(days[START+timedelta(days=1)],1234)
 
+    def test_blank_padding_does_not_count_as_activity(self):
+        html=fixture().replace('<html>','<html><td class="ContributionCalendar-day"></td><td class="ContributionCalendar-day" id="padding"></td>')
+        self.assertEqual(c.parse_calendar(html,END),c.parse_calendar(fixture(),END))
+
+    def test_activity_without_date_rejected(self):
+        html=fixture().replace('<html>','<html><td class="ContributionCalendar-day" data-level="0"></td>')
+        with self.assertRaises(c.CalendarError):
+            c.parse_calendar(html,END)
+
+    def test_idless_cell_requires_explicit_count(self):
+        html=fixture().replace('id="d0"','aria-label="No contributions on December 1st."')
+        self.assertEqual(c.parse_calendar(html,END)[START],0)
+        html=fixture().replace('id="d0"','')
+        with self.assertRaises(c.CalendarError):
+            c.parse_calendar(html,END)
+
     def test_missing_date_fails(self):
         with self.assertRaises(c.CalendarError):
             c.parse_calendar(fixture(omit=START),END)
