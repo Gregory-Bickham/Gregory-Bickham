@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const modules = ["command","telemetry","archives","craft","terminal"];
+  const modules = ["command","telemetry","archives","craft","terminal","stars"];
   const $ = id => document.getElementById(id);
   const sections = modules.map($);
   const links = Array.from(document.querySelectorAll("[data-module]"));
@@ -118,11 +118,12 @@
     log.scrollTop=log.scrollHeight;
   }
   const commands = {
-    help: () => "help | status | telemetry | archive | craft | signal | clear\nAll commands are fictional and local.",
+    help: () => "help | status | telemetry | archive | craft | stars | signal | clear\nAll commands are fictional and local.",
     status: () => "[OK] Local interface operational. No authentication or remote shell.",
     telemetry: () => snapshot?.profile?.state==="ready" ? number.format(snapshot.profile.contributions)+" published profile contributions over "+snapshot.profile.start+" to "+snapshot.profile.end+" UTC." : "Profile snapshot unavailable or disabled.",
     archive: () => {navigate("archives");return "Research archive opened.";},
     craft: () => {navigate("craft");return "Craft systems opened.";},
+    stars: () => {navigate("stars");return "Star navigation opened.";},
     signal: () => "INTERCEPTED SIGNAL // 004\nTHE TECHNOLOGY IS OUT THERE.",
     clear: () => {log.replaceChildren();return "[OK] Console cleared.";}
   };
