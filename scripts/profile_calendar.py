@@ -22,7 +22,7 @@ DAYS = 364
 MAX_BYTES = 2_000_000
 OPT_IN = 'FIRST_CONTACT_PUBLIC_CALENDAR'
 COUNT_VALUE = r'(?:No|[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)'
-COUNT_LABEL = re.compile(r'\b('+COUNT_VALUE+r')\s+(?:public\s+)?contributions?\b', re.I)
+COUNT_LABEL = re.compile(r'\b('+COUNT_VALUE+r')\s+(?:(?:public|visible|recorded|total)\s+)?contributions?\b', re.I)
 REVERSE_LABEL = re.compile(r'\bcontributions?\s*[:=]\s*('+COUNT_VALUE+r')\b', re.I)
 
 class CalendarError(ValueError):
@@ -32,7 +32,7 @@ def tooltip_shape(value):
     # Fixed vocabulary and redacted tokens only; no raw counts, dates,
     # identifiers, response fragments, or arbitrary words in diagnostics.
     tokens=re.findall(r'[0-9][0-9,]*|[A-Za-z]+|[^\w\s]',value[:512])
-    safe={'contribution','contributions','on','at','in','for','count','total','public'}
+    safe={'contribution','contributions','on','at','in','for','count','total','public','visible','recorded','private','restricted','anonymous','anonymized','github','activity','matching','qualifying','eligible','calendar','profile','coding','code','counted','known','shared','unrestricted','available','displayed','hidden'}
     return ' '.join(t.lower() if t.lower() in safe else
                     '[value]' if t[0].isdigit() or t.lower()=='no' else
                     t if t in (':','(',')','.',',','-',';') else '[redacted]'
