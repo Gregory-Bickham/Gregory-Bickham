@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="os.css">
 <script defer src="os.js"></script>
 <script defer src="navigation.js"></script>
+<script defer src="flight-core.js"></script>
+<script defer src="flight.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to command interface</a>
@@ -21,7 +23,7 @@
 </header>
 <div class="layout">
 <aside class="sidebar">
-<p class="eyebrow">COMMAND MODULES / 005</p>
+<p class="eyebrow">COMMAND MODULES / 006</p>
 <nav aria-label="Command modules">
 <a href="#command" data-module="command"><span aria-hidden="true">01</span> Command center</a>
 <a href="#telemetry" data-module="telemetry"><span aria-hidden="true">02</span> Live telemetry</a>
@@ -29,6 +31,7 @@
 <a href="#craft" data-module="craft"><span aria-hidden="true">04</span> Craft systems</a>
 <a href="#terminal" data-module="terminal"><span aria-hidden="true">05</span> System terminal</a>
 <a href="#stars" data-module="stars"><span aria-hidden="true">06</span> Star navigation</a>
+<a href="#abduction" data-module="abduction"><span aria-hidden="true">07</span> Flight simulator</a>
 </nav>
 <div class="sidebar-note"><p class="eyebrow">TRANSMISSION STATUS</p><p>Uplink established. Command modules standing by.</p><a href="https://github.com/Gregory-Bickham">Return to GitHub profile</a></div>
 </aside>
@@ -119,6 +122,23 @@
 </div>
 <noscript><p>Interactive navigation requires JavaScript. The public repository constellation and reports remain available below.</p></noscript>
 <figure><img src="assets/constellation.svg" alt="Public repository constellation, with text equivalent below." loading="lazy"><figcaption><a href="assets/intelligence.md">Public repository intelligence report</a></figcaption></figure>
+</section>
+<section id="abduction" class="module" aria-labelledby="abduction-title">
+<div class="section-head"><div><p class="eyebrow">MODULE 07 / FLIGHT TRAINING</p><h2 id="abduction-title" tabindex="-1">Operation: Abduction</h2></div><span class="tag">PILOT TRAINING</span></div>
+<p>Collect targets, conserve beam energy and evade pursuit. Advance through farmland, desert and restricted research sectors.</p>
+<noscript><p class="notice">Flight training requires JavaScript.</p></noscript>
+<div id="game-console" hidden>
+<div class="game-hud">
+<div><span>Score</span><output id="game-score">0</output></div><div><span>High score</span><output id="game-high">0</output></div><div><span>Level</span><output id="game-level">1</output></div><div><span>Time</span><output id="game-time">60</output></div><div><span>Hull</span><output id="game-hull">3</output></div><div><span>Beam energy</span><progress id="game-energy" max="100" value="100" aria-label="Beam energy"></progress></div>
+</div>
+<p id="game-instructions">Use arrows or WASD to fly, Space to hold the beam, P to pause. Touch controls are below. Collect targets directly beneath your craft; bonus drones earn extra points. Avoid patrols.</p>
+<div class="simulation-stage game-stage"><canvas id="game-canvas" width="960" height="540" tabindex="0" role="img" aria-label="Operation Abduction arcade flight arena" aria-describedby="game-instructions game-status"></canvas></div>
+<p id="game-status" class="notice" role="status">Flight academy ready. Select Start mission.</p>
+<div class="control-bank"><button id="game-start" type="button" class="primary">Start mission</button><button id="game-pause" type="button" disabled>Pause</button><button id="game-restart" type="button">Restart</button><button id="game-sound" type="button" aria-pressed="false">Sound off</button></div>
+<div class="flight-pad" aria-label="Flight controls"><button type="button" data-flight="left" aria-label="Move left">← Left</button><button type="button" data-flight="up" aria-label="Move up">↑ Up</button><button type="button" data-flight="down" aria-label="Move down">↓ Down</button><button type="button" data-flight="right" aria-label="Move right">Right →</button><button type="button" data-flight="beam" aria-label="Hold tractor beam">Tractor beam</button></div>
+<article class="inspection"><h3>Pilot debriefing</h3><p id="game-debrief">Awaiting first sortie.</p><p id="game-storage">Personal records are stored on this device when browser storage is available.</p><button id="game-clear" type="button">Clear local high score</button></article>
+</div>
+<p id="game-unavailable" class="notice" hidden>Flight console unavailable on this device.</p>
 </section>
 <footer><p>PROJECT FIRST CONTACT // INTERACTIVE SCIENCE-FICTION EXPERIENCE</p><p>THE TECHNOLOGY IS OUT THERE.</p><a href="https://github.com/Gregory-Bickham/Gregory-Bickham">Public source repository</a></footer>
 </main>
