@@ -93,6 +93,12 @@ class ProfileCalendarTests(unittest.TestCase):
         self.assertEqual(c.parse_calendar(html,END),c.parse_calendar(fixture(),END))
         self.assertIsNone(c.tooltip_count('123 private contributions on December 1st.'))
 
+    def test_visible_calendar_qualifiers(self):
+        for word in ('visible','recorded','total'):
+            self.assertEqual(c.tooltip_count('2 '+word+' contributions on December 1st.'),2)
+        for word in ('private','restricted','hidden'):
+            self.assertIsNone(c.tooltip_count('2 '+word+' contributions on December 1st.'))
+
     def test_missing_date_fails(self):
         with self.assertRaises(c.CalendarError):
             c.parse_calendar(fixture(omit=START),END)
