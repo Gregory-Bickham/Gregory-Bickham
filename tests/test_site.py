@@ -32,7 +32,7 @@ class SiteTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             out=Path(tmp)/'site'
             b.build(b.ROOT,out)
-            expected={*b.STATIC,'snapshot.json','.nojekyll','assets/craft.svg',*('assets/'+n for n in b.ART),*('assets/'+n.replace('.svg','-static.svg') for n in b.ANIMATED)}
+            expected={*b.STATIC,'snapshot.json','repositories.json','.nojekyll','assets/craft.svg',*('assets/'+n for n in b.ART),*('assets/'+n.replace('.svg','-static.svg') for n in b.ANIMATED)}
             self.assertEqual({p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()},expected)
             for name in b.ANIMATED:
                 p=out/'assets'/name.replace('.svg','-static.svg')

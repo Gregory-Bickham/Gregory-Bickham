@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
-STATIC=('index.html','os.css','os.js')
+STATIC=('index.html','os.css','os.js','navigation.js')
 ART=('insignia.svg','profile-calendar.svg','profile-calendar.md','telemetry.svg','telemetry.md','terrain.svg','constellation.svg','signatures.svg','intelligence.md','engineering.svg')
 ANIMATED=('craft.svg','profile-calendar.svg','telemetry.svg','terrain.svg','constellation.svg','signatures.svg')
 
@@ -60,6 +60,50 @@ def snapshot(root):
         pass
     return {'version':1,'profile':profile,'public':public}
 
+def repository_snapshot(root):
+    # Consume only the explicitly published public-repository report, never
+    # enumerate repositories from the build environment or call an API.
+    unavailable={'version':1,'state':'unavailable','repositories':[]}
+    try:
+        path=root/'assets/intelligence.md'
+        if not path.is_file() or path.is_symlink() or path.stat().st_size>2_000_000:
+            return unavailable
+        text=path.read_text(encoding='utf-8')
+        count=exact_number(text,'Owned public non-fork repositories',1000)
+        headings=text.split('## Public repository constellation\n')
+        if len(headings)!=2:
+            return unavailable
+        records=headings[1].strip().splitlines()
+        repos=[]
+        seen=set()
+        ended=False
+        for line in records:
+            if not line.strip():
+                if repos:
+                    ended=True
+                continue
+            if ended:
+                if line.startswith('- '):
+                    return unavailable
+                continue
+            if line.startswith('Primary language counts'):
+                ended=True
+                continue
+            match=re.fullmatch(r'- ([A-Za-z0-9_.-]{1,100}) — ([A-Za-z0-9 +#_.()/-]{1,60})',line)
+            if not match:
+                return unavailable
+            name,language=match.groups()
+            key=name.lower()
+            if name in ('.','..') or key=='gregory-bickham' or key in seen:
+                return unavailable
+            seen.add(key)
+            repos.append({'name':name,'language':language})
+        if len(repos)!=count:
+            return unavailable
+        return {'version':1,'state':'ready','repositories':repos}
+    except (OSError,UnicodeError,ValueError):
+        return unavailable
+
 def safe_copy(source,target):
     if not source.is_file() or source.is_symlink() or source.stat().st_size>2_000_000:
         raise ValueError('Invalid static input')
@@ -91,6 +135,7 @@ def build(root,output):
     for name in ANIMATED:
         static_svg(output/'assets'/name,output/'assets'/name.replace('.svg','-static.svg'))
     (output/'snapshot.json').write_text(json.dumps(snapshot(root),sort_keys=True)+'\n',encoding='utf-8')
+    (output/'repositories.json').write_text(json.dumps(repository_snapshot(root),sort_keys=True)+'\n',encoding='utf-8')
     (output/'.nojekyll').touch()
 
 if __name__=='__main__':

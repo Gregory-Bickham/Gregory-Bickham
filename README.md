@@ -4,7 +4,7 @@
 
 # PROJECT: FIRST CONTACT
 
-**EXTRATERRESTRIAL SYSTEMS DIVISION // FICTIONAL CREATIVE INTERFACE**
+**EXTRATERRESTRIAL SYSTEMS DIVISION**
 
 `SIGNAL ACQUIRED` · `SYSTEMS ENGINEERING` · `RESEARCH & DEVELOPMENT`
 
@@ -12,7 +12,13 @@
 
 ## 01 // Intercepted transmission
 
-**FIRST CONTACT OS** — [Operating system source and local preview](SITE.md). The interactive GitHub Pages interface is pending owner-controlled publication.
+<div align="center">
+
+**[🛸 LAUNCH FIRST CONTACT OS](https://gregory-bickham.github.io/Gregory-Bickham/)**
+
+Interactive extraterrestrial command center · [Operating system source and local preview](SITE.md)
+
+</div>
 
 Exploring software engineering, automation, secure web systems, and unconventional technology concepts. Building with curiosity, precision, and a relentless drive to understand how things work.
 
@@ -40,7 +46,7 @@ Telemetry covers authored commits on default branches of owned public, non-fork 
 
 [Text intelligence report](assets/intelligence.md) · [Public activity summary](assets/telemetry.md)
 
-<img src="assets/engineering.svg" width="900" alt="Original insignias for systems engineering, automated verification, and research and development. Decorative, not certifications." />
+<img src="assets/engineering.svg" width="900" alt="Original division insignias for systems engineering, automated verification, and research and development." />
 
 <details>
 <summary>Intercepted transmission // 002</summary>
@@ -72,7 +78,7 @@ E-commerce, independent product development and practical engineering.
 <details>
 <summary><b>FC-003 // Advanced Research</b></summary>
 
-Speculative aerospace concepts, unconventional physics and fictional extraterrestrial technology. Creative exploration, not a claim of classified access.
+Advanced aerospace concepts, unconventional physics and speculative extraterrestrial technology.
 
 </details>
 
@@ -84,12 +90,14 @@ Speculative aerospace concepts, unconventional physics and fictional extraterres
 
 **THE TECHNOLOGY IS OUT THERE.**
 
+*Project First Contact — an interactive science-fiction experience.*
+
 <details>
 <summary>Intercepted transmission // 001</summary>
 
 `46 49 52 53 54 20 43 4F 4E 54 41 43 54`
 
-Signal classification: fictional. Curiosity is the key.
+Signal decoded. Curiosity is the key.
 
 </details>
 </div>
