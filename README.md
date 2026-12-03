@@ -12,7 +12,13 @@
 
 ## 01 // Intercepted transmission
 
-**FIRST CONTACT OS** — [Operating system source and local preview](SITE.md). The interactive GitHub Pages interface is pending owner-controlled publication.
+<div align="center">
+
+**[🛸 LAUNCH FIRST CONTACT OS](https://gregory-bickham.github.io/Gregory-Bickham/)**
+
+Interactive extraterrestrial command center · [Operating system source and local preview](SITE.md)
+
+</div>
 
 Exploring software engineering, automation, secure web systems, and unconventional technology concepts. Building with curiosity, precision, and a relentless drive to understand how things work.
 
