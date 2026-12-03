@@ -46,7 +46,7 @@
         t.x+=clamp(s.ship.x-t.x,-100*dt,100*dt);t.y-=180*dt;t.lift+=dt;
       }else{t.y=Math.min(GROUND-14,t.y+220*dt);t.lift=0;}
     }
-    const captured=s.targets.filter(t=>s.beam&&t.y<=s.ship.y+28&&Math.abs(t.x-s.ship.x)<42);
+    const captured=s.targets.filter(t=>s.beam&&t.y>=s.ship.y+6&&t.y<=s.ship.y+28&&Math.abs(t.x-s.ship.x)<42);
     for(const t of captured){
       s.combo=s.comboTime>0?Math.min(5,s.combo+1):1;s.comboTime=4;
       s.score=Math.min(MAX_SCORE,s.score+t.value*s.combo);s.collected++;s.totalCollected++;s.events.push(t.type==="drone"?"bonus":"collect");
