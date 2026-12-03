@@ -29,3 +29,7 @@ See [SITE.md](SITE.md) for the allowlisted static build, browser checks, owner-c
 ## PR #5 spacecraft and navigation
 
 See [SITE.md](SITE.md). The static build adds a validated public repository constellation data file and local navigation script. Existing refresh, private-aggregate opt-in, Pages deployment permissions and publication boundaries remain unchanged. No new API access or runtime dependencies.
+
+## PR #6 flight simulator
+
+See [SITE.md](SITE.md). The allowlisted site now includes two local flight scripts. Core tests run with Node's built-in test runner; browser tests exercise the game on loopback only. No additional credentials, infrastructure, telemetry access or runtime services.
