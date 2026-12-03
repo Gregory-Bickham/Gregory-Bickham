@@ -88,6 +88,11 @@ class ProfileCalendarTests(unittest.TestCase):
         self.assertNotIn('1234',shape)
         self.assertNotIn('SECRET',shape)
 
+    def test_public_qualified_tooltip_counts(self):
+        html=fixture().replace('No contributions on','No public contributions on').replace('1,234 contributions on','1,234 public contributions on').replace('1 contribution on','1 public contribution on')
+        self.assertEqual(c.parse_calendar(html,END),c.parse_calendar(fixture(),END))
+        self.assertIsNone(c.tooltip_count('123 private contributions on December 1st.'))
+
     def test_missing_date_fails(self):
         with self.assertRaises(c.CalendarError):
             c.parse_calendar(fixture(omit=START),END)
