@@ -64,7 +64,7 @@ def constellation(repos):
         art+=txt(450,110,'NO PUBLIC REPOSITORIES DETECTED',15)
     return panel('Constellation of owned public repositories','02 / REPOSITORY CONSTELLATION',385,
         art+txt(35,335,f'{len(names)} PUBLIC NON-FORK REPOSITORIES  /  {len(visible)} DISPLAYED',15)
-        +txt(35,360,'ORBITAL POSITIONS ARE ARTISTIC, NOT MEASURED DISTANCES',13))
+        +txt(35,360,'PUBLIC REPOSITORY CONSTELLATION // SIGNALS MAPPED',13))
 
 def signatures(repos):
     langs=Counter(r.get('language') or 'Unspecified' for r in repos)
