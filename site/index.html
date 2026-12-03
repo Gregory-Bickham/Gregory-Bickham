@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'">
 <title>FIRST CONTACT OS | Extraterrestrial Systems Division</title>
 <meta name="description" content="An interactive science-fiction command center and public development intelligence dashboard.">
 <link rel="icon" href="assets/insignia.svg" type="image/svg+xml">
@@ -148,8 +148,8 @@
 <div id="vault-console" hidden>
 <div class="vault-header"><p class="eyebrow">INTERCEPT NETWORK / BV-007</p><h3>THE SIGNAL WAS NEVER LOST.</h3><p>Four transmissions. One sequence. Recover the fragments in order to unlock the final dossier.</p></div>
 <div class="metrics"><div class="instrument"><p>Clearance</p><output id="vault-clearance">Observer</output></div><div class="instrument"><p>Transmissions decoded</p><output id="vault-count">0 / 4</output></div><div class="instrument"><p>Discoveries</p><output id="vault-discoveries">0 / 3</output></div></div>
-<p class="notice" id="vault-storage">Discovery progress is stored on this device.</p>
-<article class="inspection"><h3 id="vault-puzzle-title">Relay intercept</h3><p id="vault-cipher" class="vault-cipher"></p><form id="vault-form"><label for="vault-answer">Decoded transmission</label><div class="terminal-entry"><input id="vault-answer" maxlength="120" autocomplete="off" spellcheck="false" required><button type="submit">Decode</button></div></form><div class="control-bank"><button type="button" id="vault-hint">Reveal hint</button></div><p id="vault-hint-text" hidden></p><p id="vault-feedback" class="notice" role="status">Awaiting transmission.</p></article>
+<p class="notice" id="vault-storage" role="status">Discovery progress is stored on this device.</p>
+<article class="inspection"><h3 id="vault-puzzle-title">Relay intercept</h3><p id="vault-cipher" class="vault-cipher"></p><form id="vault-form"><label for="vault-answer">Decoded transmission</label><div class="terminal-entry"><input id="vault-answer" type="text" maxlength="120" autocomplete="off" spellcheck="false" required><button type="submit">Decode</button></div></form><div class="control-bank"><button type="button" id="vault-hint" aria-expanded="false" aria-controls="vault-hint-text">Reveal hint</button></div><p id="vault-hint-text" hidden></p><p id="vault-feedback" class="notice" role="status">Awaiting transmission.</p></article>
 <details id="glyph-reference"><summary>Extraterrestrial glyph reference / G-series</summary><p>Each mark has a unique G-number and corresponding letter. The visual marks and printed equivalents represent the same alphabet.</p><div id="glyph-grid" class="glyph-grid" aria-label="Glyph alphabet"></div></details>
 <article class="inspection"><h3>Recovered dossiers</h3><div id="vault-dossiers"></div></article>
 <article class="inspection"><h3>Discovery record</h3><div id="vault-achievements"></div><button type="button" id="vault-reset">Reset local discovery progress</button><div id="vault-reset-confirm" hidden><p>Erase this device's archive progress?</p><button type="button" id="vault-reset-yes">Reset progress</button> <button type="button" id="vault-reset-no">Cancel</button></div></article>
