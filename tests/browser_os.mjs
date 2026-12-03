@@ -104,7 +104,7 @@ try{
   const nojs=await browser.newContext({javaScriptEnabled:false});
   const plain=await nojs.newPage();
   await plain.goto('http://127.0.0.1:8765/');
-  for(const id of ['command','telemetry','archives','craft','terminal','stars'])assert(await plain.locator('#'+id).isVisible());
+  for(const id of ['command','telemetry','archives','craft','terminal','stars','abduction'])assert(await plain.locator('#'+id).isVisible());
   await nojs.close();
   console.log('Browser checks passed: 320, 390, 1440 px; terminal safety; reduced motion; missing data; no JavaScript; 3D rotation, zoom, components, pointer drag, star map, public repository selection and simulated navigation.');
 }finally{await browser.close();}
