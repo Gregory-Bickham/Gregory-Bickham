@@ -5,10 +5,10 @@
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const rad=Math.PI/180;
   const components={
-    hull:["Hull","Fictional outer shell; no verified engineering specifications."],
-    dome:["Dome","Conceptual observation enclosure. Its shape is artistic, not a pressure vessel design."],
-    ring:["Signal ring","Decorative sensor-band geometry. No real signal or field generation is modeled."],
-    core:["Collector core","Fictional visual collection aperture; not a propulsion or energy device."]
+    hull:["Hull","FC-001 external hull assembly. Inspect the layered outer shell and contour geometry."],
+    dome:["Dome","Observation dome assembly. Inspect the upper enclosure and panoramic contour."],
+    ring:["Signal ring","Circumferential signal ring. Inspect the perimeter nodes and sensor-band geometry."],
+    core:["Collector core","Collector core assembly. Inspect the central aperture and lower housing."]
   };
   const view={yaw:25,pitch:24,zoom:1,component:"hull"};
   const faces=[];
@@ -60,7 +60,7 @@
       ctx.fillStyle="rgb("+color.join(",")+")";ctx.fill();
       ctx.strokeStyle=highlight?"rgba(166,255,218,.35)":"rgba(16,42,39,.30)";ctx.lineWidth=.55;ctx.stroke();
     }
-    ctx.fillStyle="#a9e4cd";ctx.font="19px monospace";ctx.fillText("FC-001 // SIMULATED MESH",22,30);
+    ctx.fillStyle="#a9e4cd";ctx.font="19px monospace";ctx.fillText("FC-001 // INSPECTION MODEL",22,30);
     ctx.fillText("SELECTED: "+components[view.component][0].toUpperCase(),22,518);
     ctx.textAlign="right";ctx.fillText("ZOOM "+Math.round(view.zoom*100)+"%",938,30);ctx.textAlign="left";
   }
@@ -90,19 +90,19 @@
     updateCraft();
   }
   const celestial=[
-    {id:"station",name:"First Contact Station",x:450,y:250,description:"Fictional research station and local departure point."},
-    {id:"relay",name:"Deep-space Relay",x:180,y:120,description:"Imaginary communications outpost. No measured coordinates."},
-    {id:"horizon",name:"Event Horizon Observatory",x:690,y:112,description:"Fictional observation sector inspired by cosmic phenomena."},
-    {id:"nebula",name:"Emerald Nebula",x:735,y:355,description:"Invented nebular research destination."},
-    {id:"archive",name:"Archive Moon",x:200,y:370,description:"Imaginary lunar archive in the First Contact universe."},
-    {id:"anomaly",name:"Anomaly Sector 51",x:475,y:85,description:"Fictional sensor anomaly. No real-world location is represented."}
+    {id:"station",name:"First Contact Station",x:450,y:250,description:"Division research station and departure point."},
+    {id:"relay",name:"Deep-space Relay",x:180,y:120,description:"Long-range communications outpost and deep-space relay."},
+    {id:"horizon",name:"Event Horizon Observatory",x:690,y:112,description:"Remote observation sector on the edge of the horizon."},
+    {id:"nebula",name:"Emerald Nebula",x:735,y:355,description:"Emerald cloud research sector. Observation coordinates available."},
+    {id:"archive",name:"Archive Moon",x:200,y:370,description:"Lunar archive and research records outpost."},
+    {id:"anomaly",name:"Anomaly Sector 51",x:475,y:85,description:"Unidentified signal detected. Sector inspection authorized."}
   ];
   let repos=null,mode="celestial",selected="station",zoom=1,course=null;
   const svg=$("star-map"), ns="http://www.w3.org/2000/svg",dest=$("destination");
   function node(tag,attrs={},label){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(label!==undefined)e.textContent=label;return e;}
   function points(){
     if(mode==="celestial")return celestial;
-    return (repos||[]).slice(0,20).map((r,i,all)=>{const a=-Math.PI/2+2*Math.PI*i/Math.max(1,all.length);return {id:"repo-"+i,name:r.name,x:450+310*Math.cos(a),y:250+165*Math.sin(a),description:"Public repository. Primary language: "+r.language+". Orbital position is artistic.",repo:r.name};});
+    return (repos||[]).slice(0,20).map((r,i,all)=>{const a=-Math.PI/2+2*Math.PI*i/Math.max(1,all.length);return {id:"repo-"+i,name:r.name,x:450+310*Math.cos(a),y:250+165*Math.sin(a),description:"Public repository. Primary language: "+r.language+". Constellation node.",repo:r.name};});
   }
   function selectedPoint(){return points().find(p=>p.id===selected);}
   function drawMap(){
@@ -139,17 +139,17 @@
     items.forEach((p,i)=>{const option=document.createElement("option");option.value=p.id;option.textContent=mode==="repositories"?String(i+1).padStart(2,"0")+" / "+p.name:p.name;dest.append(option);});
     dest.disabled=!items.length;
     for(const id of ["select-destination","plot-course","scan-sector"])$(id).disabled=!items.length;
-    $("map-status").textContent=mode==="celestial"?"Celestial sector ready. Fictional coordinates.":repos===null?"Public repository snapshot unavailable.":repos.length===0?"No public repositories in the published snapshot.":items.length+" of "+repos.length+" public repositories shown. Orbital positions are artistic.";
-    $("navigation-status").textContent="Navigation idle. No real-world systems connected.";
+    $("map-status").textContent=mode==="celestial"?"Celestial sector ready. Coordinates loaded.":repos===null?"Public repository snapshot unavailable.":repos.length===0?"No public repositories in the published snapshot.":items.length+" of "+repos.length+" public repositories shown. Constellation synchronized.";
+    $("navigation-status").textContent="Navigation systems standby.";
     inspect();
   }
   $("star-interactive").hidden=false;
   document.querySelectorAll("[data-map]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.map)));
-  document.querySelectorAll("[data-map-action]").forEach(b=>b.addEventListener("click",()=>{zoom=b.dataset.mapAction==="reset"?1:clamp(zoom+(b.dataset.mapAction==="in"?.25:-.25),1,2);drawMap();$("map-status").textContent=mode==="repositories"&&repos===null?"Public repository snapshot unavailable.":mode==="repositories"&&repos.length===0?"No public repositories in the published snapshot.":(mode==="celestial"?"Celestial sector":points().length+" of "+repos.length+" public repositories shown")+" / Zoom "+Math.round(zoom*100)+"%. Artistic positions.";}));
+  document.querySelectorAll("[data-map-action]").forEach(b=>b.addEventListener("click",()=>{zoom=b.dataset.mapAction==="reset"?1:clamp(zoom+(b.dataset.mapAction==="in"?.25:-.25),1,2);drawMap();$("map-status").textContent=mode==="repositories"&&repos===null?"Public repository snapshot unavailable.":mode==="repositories"&&repos.length===0?"No public repositories in the published snapshot.":(mode==="celestial"?"Celestial sector":points().length+" of "+repos.length+" public repositories shown")+" / Zoom "+Math.round(zoom*100)+"%. Sector display ready.";}));
   dest.addEventListener("change",()=>{selected=dest.value;inspect();});
   $("select-destination").addEventListener("click",()=>{selected=dest.value;inspect();});
-  $("plot-course").addEventListener("click",()=>{const p=selectedPoint();if(!p)return;course=p.id;drawMap();$("navigation-status").textContent="SIMULATION: course plotted to "+p.name+". No physical movement or real navigation.";});
-  $("scan-sector").addEventListener("click",()=>{const p=selectedPoint();if(!p)return;$("navigation-status").textContent="SIMULATION: scan complete for "+p.name+". "+(mode==="repositories"?"Public metadata only.":"No real sensor measurements.");});
+  $("plot-course").addEventListener("click",()=>{const p=selectedPoint();if(!p)return;course=p.id;drawMap();$("navigation-status").textContent="NAVIGATION: course plotted to "+p.name+". Awaiting next command.";});
+  $("scan-sector").addEventListener("click",()=>{const p=selectedPoint();if(!p)return;$("navigation-status").textContent="SENSOR SWEEP: scan complete for "+p.name+". "+(mode==="repositories"?"Public metadata only.":"Sector sweep complete.");});
   setMode("celestial");
   fetch("repositories.json",{credentials:"omit",cache:"no-store",redirect:"error"}).then(r=>{if(!r.ok)throw Error("unavailable");return r.json();}).then(data=>{
     if(!data||data.version!==1||data.state!=="ready"||!Array.isArray(data.repositories)||data.repositories.length>1000)throw Error("invalid");
