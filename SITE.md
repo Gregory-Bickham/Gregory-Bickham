@@ -24,6 +24,10 @@ The deployment workflow is gated by the variable and restricted to this reposito
 
 Confirm desktop/mobile layout, introduction or reduced-motion bypass, module navigation, archive details, predefined terminal commands, malicious-looking input as plain text, missing snapshot fallback and accessible text reports. Browser CI runs only on a disposable loopback server. Production Pages publication and visual review are owner acceptance gates. PR #6 mini-game and PR #7 expanded archives remain outside this increment.
 
+## Immersive language standard
+
+Public-facing labels, dossiers, commands and artwork use consistent in-universe terminology. A discreet science-fiction experience label remains in the profile and site footer. Technical documentation retains the simulation, privacy, security and deployment boundaries. Preserve accurate metric definitions, unavailable-data states, accessible labels and public repository identification; do not imply real authentication or request credentials.
+
 ## Interactive spacecraft and star maps
 
 The Craft systems module renders a local three-dimensional polygon mesh using Canvas 2D perspective projection and depth sorting, with drag rotation, labeled rotation/tilt/zoom controls, reset and four selectable fictional components. No WebGL, external libraries, real technical specifications or physical simulation are required. The static craft diagram remains available when JavaScript or Canvas is unavailable. The interactive view is manually controlled, with no automatic motion.
