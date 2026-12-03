@@ -24,7 +24,7 @@ def api(path, params):
             return
     raise RuntimeError('Pagination bound reached; refusing partial statistics')
 
-def collect(today):
+def collect_snapshot(today):
     start = today - timedelta(days=363)
     repos = [r for r in api('/users/' + OWNER + '/repos', {'type':'owner'})
              if r.get('private') is False and r.get('visibility') == 'public'
@@ -42,6 +42,10 @@ def collect(today):
             if start <= day <= today and item['sha'] not in seen:
                 counts[day] += 1
                 seen.add(item['sha'])
+    return counts, repos
+
+def collect(today):
+    counts, repos = collect_snapshot(today)
     return counts, len(repos)
 
 def render(today, counts, repos):
@@ -60,14 +64,20 @@ def render(today, counts, repos):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="270" viewBox="0 0 1000 270" role="img" aria-labelledby="t"><title id="t">Public authored commits: {sum(counts.values())}; active days: {active}; public repositories: {repos}; {start} to {today}</title>
 <defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#8dffbf" stop-opacity=".7"/><stop offset="1" stop-color="#8dffbf" stop-opacity="0"/></linearGradient><style>.particle{{opacity:0}}@media(prefers-reduced-motion:no-preference){{.ship{{animation:sweep 24s linear 1}}.beam{{animation:pulse 4s ease-in-out 6}}.particle{{animation:lift 1.2s ease-out 1}}}}@keyframes sweep{{0%{{transform:translateX(0)}}100%{{transform:translateX(910px)}}}}@keyframes pulse{{50%{{opacity:.35}}}}@keyframes lift{{0%{{opacity:0}}20%{{opacity:1}}100%{{transform:translateY(var(--rise));opacity:0}}}}</style></defs><rect width="1000" height="270" rx="12" fill="#071014"/>
 <g fill="#a6e8ce" font-family="monospace"><text x="28" y="30" font-size="15">OPERATION: CONTRIBUTION ABDUCTION // PUBLIC SIGNALS ONLY</text><text x="28" y="58" font-size="15">{sum(counts.values())} AUTHORED COMMITS</text><text x="380" y="58" font-size="15">{active} ACTIVE DAYS</text><text x="735" y="58" font-size="15">{repos} PUBLIC REPOS</text></g>{''.join(cells)}{''.join(particles)}
-<g class="ship"><path class="beam" d="M30 99L3 218H73L46 99Z" fill="url(#b)"/><ellipse cx="38" cy="87" rx="14" ry="9" fill="#539b84"/><ellipse cx="38" cy="95" rx="29" ry="8" fill="#b6e0d3"/><ellipse cx="38" cy="100" rx="12" ry="3" fill="#a1ffca"/></g><g fill="#a6e8ce" font-family="monospace" font-size="13"><text x="28" y="241">{start} — {today} UTC // OWNED PUBLIC DEFAULT BRANCHES</text><text x="28" y="259">NOT THE OFFICIAL GITHUB CONTRIBUTION CALENDAR</text></g></svg>'''
+<g class="ship"><path class="beam" d="M30 99L3 218H73L46 99Z" fill="url(#b)"/><ellipse cx="38" cy="86" rx="15" ry="11" fill="#539b84" stroke="#b5ffe0"/><path d="M12 93Q38 82 64 93" fill="none" stroke="#90ffe1"/><ellipse cx="38" cy="95" rx="29" ry="8" fill="#b6e0d3"/><ellipse cx="38" cy="100" rx="12" ry="3" fill="#a1ffca"/><g fill="#b6ffdf"><circle cx="20" cy="95" r="1.8"/><circle cx="29" cy="96" r="1.8"/><circle cx="47" cy="96" r="1.8"/><circle cx="56" cy="95" r="1.8"/></g></g><g fill="#a6e8ce" font-family="monospace" font-size="13"><text x="28" y="241">{start} — {today} UTC // OWNED PUBLIC DEFAULT BRANCHES</text><text x="28" y="259">NOT THE OFFICIAL GITHUB CONTRIBUTION CALENDAR</text></g></svg>'''
 
 def main():
     today = datetime.now(timezone.utc).date()
-    counts, repos = collect(today)
+    if __package__:
+        from scripts.dashboard import write_dashboard
+    else:
+        from dashboard import write_dashboard
+    counts, repo_records = collect_snapshot(today)
+    repos = len(repo_records)
     svg = render(today, counts, repos)
     ET.fromstring(svg)
     summary = f'# Public activity telemetry\n\nUTC period: {today-timedelta(days=363)} through {today}.\n\n- Authored commits: {sum(counts.values())}\n- Active days: {sum(n > 0 for n in counts.values())}\n- Owned public non-fork repositories: {repos}\n\nDefault branches only; profile repository excluded. Not the official GitHub contribution calendar.\n'
+    write_dashboard(ROOT, today, counts, repo_records)
     (ROOT/'assets/telemetry.svg').write_text(svg, encoding='utf-8')
     (ROOT/'assets/telemetry.md').write_text(summary, encoding='utf-8')
 
