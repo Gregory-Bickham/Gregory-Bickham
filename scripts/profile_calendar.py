@@ -28,6 +28,21 @@ REVERSE_LABEL = re.compile(r'\bcontributions?\s*[:=]\s*('+COUNT_VALUE+r')\b', re
 class CalendarError(ValueError):
     pass
 
+def tooltip_shape(value):
+    # Fixed vocabulary and redacted tokens only; no raw counts, dates,
+    # identifiers, response fragments, or arbitrary words in diagnostics.
+    tokens=re.findall(r'[0-9][0-9,]*|[A-Za-z]+|[^\w\s]',value[:512])
+    safe={'contribution','contributions','on','at','in','for','count','total'}
+    return ' '.join(t.lower() if t.lower() in safe else
+                    '[value]' if t[0].isdigit() or t.lower()=='no' else
+                    t if t in (':','(',')','.',',','-',';') else '[redacted]'
+                    for t in tokens[:20]) or '[empty]'
+
+class TooltipFormatError(CalendarError):
+    def __init__(self, shape):
+        super().__init__('Unrecognized daily tooltip count')
+        self.shape=shape
+
 def label_count(label):
     label=' '.join(label.split())
     matches=COUNT_LABEL.findall(label)+REVERSE_LABEL.findall(label)
@@ -97,7 +112,7 @@ class CalendarParser(HTMLParser):
         if tag == 'tool-tip' and self.tip is not None:
             if self.tip in self.tips:
                 raise CalendarError('Duplicate tooltip identity')
-            self.tips[self.tip] = ''.join(self.tip_text)
+            self.tips[self.tip] = ' '.join(self.tip_text)
             self.tip = None
             self.tip_text = []
 
@@ -119,7 +134,7 @@ def parse_range(html, start, end):
         values = {v for v in candidates if v is not None}
         if not values:
             if key is not None and key in parser.tips:
-                raise CalendarError('Unrecognized daily tooltip count')
+                raise TooltipFormatError(tooltip_shape(parser.tips[key]))
             if labels:
                 raise CalendarError('Unrecognized daily count label')
             raise CalendarError('Missing explicit daily count')
@@ -255,6 +270,8 @@ def main():
             else:
                 reason = 'Unrecognized source format'
             print('Anonymous public calendar source compatibility: unavailable — '+reason)
+            if isinstance(exc, TooltipFormatError):
+                print('Redacted tooltip structure: '+exc.shape)
             return 1
         print('Anonymous public calendar source compatibility: passed')
         return 0
