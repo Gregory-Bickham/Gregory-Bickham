@@ -48,12 +48,11 @@ class CalendarParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag in ('td','div','rect') and 'ContributionCalendar-day' in (a.get('class') or '').split():
-            # The calendar layout also contains non-day padding cells.
-            # Only skip cells without both a date and an activity level.
-            if not a.get('data-date') and not a.get('data-level'):
-                return
+            # Legend swatches and layout padding may share the day-cell class.
+            # An undated element is never a contribution record. Completeness
+            # validation below rejects any missing date in the requested window.
             if not a.get('data-date'):
-                raise CalendarError('Missing calendar cell identity')
+                return
             try:
                 day = date.fromisoformat(a['data-date'])
             except ValueError:
