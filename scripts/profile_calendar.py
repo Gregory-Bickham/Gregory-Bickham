@@ -10,6 +10,7 @@ from pathlib import Path
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -191,8 +192,17 @@ def main():
         # Read-only source compatibility check. No counts, dates or raw HTML are written or printed.
         try:
             fetch_calendar(end)
-        except Exception:
-            print('Anonymous public calendar source compatibility: unavailable')
+        except Exception as exc:
+            allowed = {'Contribution count outside accepted bounds','Missing calendar cell identity','Invalid calendar date','Duplicate calendar cell','Invalid calendar intensity','Nested calendar tooltip','Duplicate tooltip identity','Incomplete tooltip','Incomplete public calendar','Missing or conflicting explicit daily count','Count and intensity disagree','Unexpected calendar redirect','Unexpected public calendar response','Public calendar exceeds size limit'}
+            if isinstance(exc, CalendarError) and str(exc) in allowed:
+                reason = str(exc)
+            elif isinstance(exc, urllib.error.HTTPError):
+                reason = 'HTTP status ' + str(int(exc.code))
+            elif isinstance(exc, (urllib.error.URLError, TimeoutError)):
+                reason = 'Network unavailable'
+            else:
+                reason = 'Unrecognized source format'
+            print('Anonymous public calendar source compatibility: unavailable — '+reason)
             return 1
         print('Anonymous public calendar source compatibility: passed')
         return 0
