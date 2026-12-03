@@ -1,4 +1,4 @@
-# First Contact OS / PR #7
+# First Contact OS / PR #8
 
 Static fictional command interface. No authentication, actual clearance, remote shell, analytics, cookies, external runtime dependencies or private repository access. Only predefined local terminal commands; no evaluation of user-entered code. The local motion toggle selects generated static SVGs as well as disabling CSS animation. Native reduced-motion settings take priority.
 
@@ -22,7 +22,7 @@ The deployment workflow is gated by the variable and restricted to this reposito
 
 ## Acceptance
 
-Confirm desktop/mobile layout, introduction or reduced-motion bypass, module navigation, archive details, predefined terminal commands, malicious-looking input as plain text, missing snapshot fallback and accessible text reports. Browser CI runs only on a disposable loopback server. Production Pages publication and visual review are owner acceptance gates. PR #8 final visual and security audit remains outside this increment.
+Confirm desktop/mobile layout, introduction or reduced-motion bypass, module navigation, archive details, predefined terminal commands, malicious-looking input as plain text, missing snapshot fallback and accessible text reports. Browser CI runs only on a disposable loopback server. Production Pages publication and visual review are owner acceptance gates. Final audit acceptance follows PR #8 publication.
 
 ## Immersive language standard
 
@@ -43,3 +43,7 @@ Flight simulator is a local Canvas arcade experience, launched through module 07
 ## Project BLACK VAULT
 
 A hidden, publicly shipped puzzle module connects the profile's existing transmissions, terminal intercepts, the original 26-character G-series line-mark alphabet and a Star Navigation clue. Four sequential puzzles unlock interconnected dossiers and five clearance ranks; three separate discovery achievements reward terminal, sector and legacy-key-sequence exploration. The module is not listed in the ordinary navigation menu. Keyboard and form controls provide equivalent access to the glyph reference and puzzles; the terminal is an accessible alternative to the legacy key sequence. The sequence is ignored while typing, interacting with controls or operating the flight simulator. All puzzle answers and content are public client-side game data; clearance is not authentication or authorization and must never protect sensitive information. Only the version, known solved-puzzle identifiers and known discovery identifiers persist under the dedicated `first-contact-black-vault-v1` localStorage key. Invalid progress is normalized, denied storage falls back to session memory and a confirmed reset clears only this key. No answers entered by visitors, credentials, private metadata, network calls or new runtime dependencies are collected. Existing telemetry and Pages boundaries remain unchanged. Browser CI covers entry, full progression, clues, glyph accessibility, persistence, reset, input isolation and unavailable storage; owner visual acceptance follows deployment.
+
+## Final audit and maintenance
+
+See [CONTINUITY.md](CONTINUITY.md) for the accepted baseline, owner-controlled gates, cost assumptions and residual limits. The Legacy Input Protocol becomes discoverable after the first recovered transmission; the button panel provides equivalent touch input without revealing the sequence. The final audit adds static asset and CSP checks, report size/symlink validation, bounded local storage decoding, navigation/skip focus, and tablet sizing. All core game/archive tests now run in the Pages build as well as read-only CI. No new external dependencies or hosted operations. The audit does not claim exhaustive security or accessibility certification.
