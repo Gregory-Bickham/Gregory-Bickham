@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DAYS = 364
 MAX_BYTES = 2_000_000
 OPT_IN = 'FIRST_CONTACT_PUBLIC_CALENDAR'
-COUNT_LABEL = re.compile(r'(No|[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+) contributions? on .+', re.I)
+COUNT_LABEL = re.compile(r'(No|[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+) contributions?(?: on .+)?[.]?', re.I)
 
 class CalendarError(ValueError):
     pass
@@ -62,7 +62,13 @@ class CalendarParser(HTMLParser):
                 raise CalendarError('Duplicate calendar cell')
             if a.get('data-level') not in ('0','1','2','3','4'):
                 raise CalendarError('Invalid calendar intensity')
-            labels = [a[k] for k in ('data-label','aria-label','title') if a.get(k)]
+            labels = [a[k] for k in ('data-label','aria-label','title','data-tooltip-text') if a.get(k)]
+            # Older calendar markup can expose the exact count directly.
+            if 'data-count' in a:
+                raw=a['data-count']
+                if not raw or not re.fullmatch(r'[0-9]{1,7}',raw):
+                    raise CalendarError('Invalid explicit count attribute')
+                labels.append(raw+' contributions')
             self.cells[day] = (key, int(a['data-level']), labels)
             if key is not None:
                 self.ids.add(key)
@@ -98,8 +104,14 @@ def parse_range(html, start, end):
         key, level, labels = parser.cells[day]
         candidates = [label_count(v) for v in labels + [parser.tips.get(key,'') if key is not None else '']]
         values = {v for v in candidates if v is not None}
+        if not values:
+            if key is not None and key in parser.tips:
+                raise CalendarError('Unrecognized daily tooltip count')
+            if labels:
+                raise CalendarError('Unrecognized daily count label')
+            raise CalendarError('Missing explicit daily count')
         if len(values) != 1:
-            raise CalendarError('Missing or conflicting explicit daily count')
+            raise CalendarError('Conflicting explicit daily count')
         count = values.pop()
         if (count == 0) != (level == 0):
             raise CalendarError('Count and intensity disagree')
@@ -220,7 +232,7 @@ def main():
         try:
             fetch_calendar(end)
         except Exception as exc:
-            allowed = {'Contribution count outside accepted bounds','Missing calendar cell identity','Invalid calendar date','Duplicate calendar cell','Invalid calendar intensity','Nested calendar tooltip','Duplicate tooltip identity','Incomplete tooltip','Incomplete public calendar','Missing or conflicting explicit daily count','Count and intensity disagree','Unexpected calendar redirect','Unexpected public calendar response','Public calendar exceeds size limit'}
+            allowed = {'Contribution count outside accepted bounds','Missing calendar cell identity','Invalid calendar date','Duplicate calendar cell','Invalid calendar intensity','Nested calendar tooltip','Duplicate tooltip identity','Incomplete tooltip','Incomplete public calendar','Missing or conflicting explicit daily count','Missing explicit daily count','Conflicting explicit daily count','Unrecognized daily tooltip count','Unrecognized daily count label','Invalid explicit count attribute','Count and intensity disagree','Unexpected calendar redirect','Unexpected public calendar response','Public calendar exceeds size limit'}
             if isinstance(exc, CalendarError) and str(exc) in allowed:
                 reason = str(exc)
             elif isinstance(exc, urllib.error.HTTPError):
