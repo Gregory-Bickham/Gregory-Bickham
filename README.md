@@ -12,6 +12,8 @@
 
 ## 01 // Intercepted transmission
 
+**FIRST CONTACT OS** — [Operating system source and local preview](SITE.md). The interactive GitHub Pages interface is pending owner-controlled publication.
+
 Exploring software engineering, automation, secure web systems, and unconventional technology concepts. Building with curiosity, precision, and a relentless drive to understand how things work.
 
 ## 02 // Operation: Contribution Abduction

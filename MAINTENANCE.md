@@ -21,3 +21,7 @@ GitHub supports opt-in public visibility of anonymized private contributions. Of
 - Activation: only after owner approves republication of public calendar counts and verifies the signed-out GitHub profile. If desired, enable Private contributions on the profile. In this repository only, Settings > Secrets and variables > Actions > Variables, create FIRST_CONTACT_PUBLIC_CALENDAR with value true. Run Public signal telemetry on main. Compare displayed counts against the native public calendar for the matching window. If the read-only probe fails, do not enable the variable until corrected.
 - Revocation: delete the variable or change it to false, optionally turn off native private contribution sharing, and dispatch refresh. The current mirror is overwritten; old public Git commits, caches and clones may retain published counts. Avoid publishing if that retention is unacceptable. No history rewriting is automatic.
 - The calendar job receives only the ephemeral read-only token of this public profile repository. The separate write-permitted publishing job never queries the calendar API; it transfers only the two derived assets through a same-run artifact retained for one day. No raw responses or credentials are transferred. Public-only repository metrics remain independent. No changes to account profile settings are made by this repository.
+
+## PR #4 operating system
+
+See [SITE.md](SITE.md) for the allowlisted static build, browser checks, owner-controlled Pages configuration and deployment boundaries. Existing telemetry remains unchanged.
