@@ -36,6 +36,26 @@ try{
     assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
     await context.close();
   }
+  const played=await browser.newContext();
+  const scored=await played.newPage();await scored.goto('http://127.0.0.1:8765/#abduction');
+  await scored.locator('#game-start').click();
+  await scored.keyboard.down('Space');
+  await scored.waitForFunction(()=>Number(document.querySelector('#game-score').textContent)>0,{},{timeout:10000});
+  await scored.keyboard.up('Space');
+  const earned=Number(await scored.locator('#game-high').innerText());
+  assert(earned>0);assert.equal(await scored.evaluate(()=>Number(localStorage.getItem('first-contact-abduction-high-v1'))),earned);
+  await scored.reload();assert.equal(Number(await scored.locator('#game-high').innerText()),earned);
+  await scored.locator('#game-sound').click();assert.equal(await scored.locator('#game-sound').getAttribute('aria-pressed'),'true');
+  await scored.locator('#game-sound').click();assert.equal(await scored.locator('#game-sound').getAttribute('aria-pressed'),'false');
+  await played.close();
+  const touch=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  const mobile=await touch.newPage();await mobile.goto('http://127.0.0.1:8765/#abduction');await mobile.locator('#game-start').tap();
+  const touchBeam=mobile.locator('[data-flight="beam"]');await touchBeam.scrollIntoViewIfNeeded();const b=await touchBeam.boundingBox();
+  const session=await touch.newCDPSession(mobile);
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});
+  await mobile.waitForFunction(()=>document.querySelector('#game-energy').value<98);
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});assert.equal(await touchBeam.getAttribute('aria-pressed'),'false');
+  await touch.close();
   const c=await browser.newContext();
   await c.addInitScript(()=>localStorage.setItem('first-contact-abduction-high-v1','3210'));
   const p=await c.newPage();await p.goto('http://127.0.0.1:8765/#abduction');
@@ -44,5 +64,5 @@ try{
   await c.close();
   const denied=await browser.newContext();await denied.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('unavailable')}}));
   const q=await denied.newPage();await q.goto('http://127.0.0.1:8765/#abduction');assert((await q.locator('#game-storage').innerText()).includes('unavailable'));await q.locator('#game-start').click();assert((await q.locator('#game-status').innerText()).includes('Mission active'));await denied.close();
-  console.log('Flight browser checks passed: responsive layout, keyboard and pointer beam, pause, module isolation, reset, terminal launch, local high score and unavailable storage.');
+  console.log('Flight browser checks passed: responsive layout, keyboard and pointer beam, pause, module isolation, reset, terminal launch, real scoring, persisted high score, sound toggle, touchscreen and unavailable storage.');
 }finally{await browser.close();}
