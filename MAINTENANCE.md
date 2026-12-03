@@ -25,3 +25,7 @@ GitHub supports opt-in public visibility of anonymized private contributions. Of
 ## PR #4 operating system
 
 See [SITE.md](SITE.md) for the allowlisted static build, browser checks, owner-controlled Pages configuration and deployment boundaries. Existing telemetry remains unchanged.
+
+## PR #5 spacecraft and navigation
+
+See [SITE.md](SITE.md). The static build adds a validated public repository constellation data file and local navigation script. Existing refresh, private-aggregate opt-in, Pages deployment permissions and publication boundaries remain unchanged. No new API access or runtime dependencies.
