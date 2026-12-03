@@ -60,7 +60,7 @@ try{
     await page.locator('#plot-course').click();
     assert((await page.locator('#navigation-status').innerText()).includes('course plotted to Emerald Nebula'));
     await page.locator('#scan-sector').click();
-    assert((await page.locator('#navigation-status').innerText()).includes('No real sensor measurements'));
+    assert((await page.locator('#navigation-status').innerText()).includes('Sector sweep complete'));
     await page.locator('[data-map-action="in"]').click();
     assert.notEqual(await page.locator('#star-map').getAttribute('viewBox'),'0 0 900 500');
     await page.locator('[data-map-action="reset"]').click();
