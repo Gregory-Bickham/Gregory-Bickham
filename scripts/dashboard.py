@@ -11,7 +11,7 @@ def txt(x,y,value,size=16,anchor='start',fill='#b6efda'):
 
 def panel(title, label, height, content):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="{height}" viewBox="0 0 1000 {height}" role="img" aria-labelledby="title">
-<title id="title">{escape(title)}</title><defs><radialGradient id="bg"><stop stop-color="#14392f"/><stop offset="1" stop-color="#050d13"/></radialGradient><linearGradient id="tower" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9fffd1"/><stop offset="1" stop-color="#1d5e53"/></linearGradient><style>@media(prefers-reduced-motion:no-preference){{.scanner{{animation:scan 4s ease-in-out 3}}.beacon{{animation:beacon 3s ease-in-out 3}}}}@keyframes scan{{50%{{transform:translateY(18px);opacity:.35}}}}@keyframes beacon{{50%{{opacity:.3}}}}</style></defs>
+<title id="title">{escape(title)}</title><defs><radialGradient id="bg"><stop stop-color="#14392f"/><stop offset="1" stop-color="#050d13"/></radialGradient><linearGradient id="tower" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9fffd1"/><stop offset="1" stop-color="#1d5e53"/></linearGradient><style>@media(prefers-reduced-motion:no-preference){{.scanner{{animation:scan 4s ease-in-out 3}}.beacon{{animation:beacon 3s ease-in-out 3}}.language-bar{{transform-box:fill-box;transform-origin:left;animation:decode 1.8s ease-out 1}}}}@keyframes decode{{from{{transform:scaleX(0)}}to{{transform:scaleX(1)}}}}@keyframes scan{{50%{{transform:translateY(18px);opacity:.35}}}}@keyframes beacon{{50%{{opacity:.3}}}}</style></defs>
 <rect width="1000" height="{height}" rx="16" fill="url(#bg)"/><path d="M20 55V20H55M945 20H980V55M20 {height-55}V{height-20}H55M945 {height-20}H980V{height-55}" stroke="#4ab39a" fill="none"/>
 {txt(35,42,label,20,fill='#8dffce')}{content}</svg>'''
 
@@ -24,7 +24,7 @@ def city(today, counts):
         y=238+day*12-week*1.05
         date=start+timedelta(days=i)
         n=counts[date]
-        h=min(n,40)*2.9
+        h=min(n,40)*2.0
         # Every tile stays on the terrain. Only genuine activity raises a tower.
         d=f'M{x:.1f} {y:.1f}l12 -1 10 7 -12 1Z'
         art=f'<path d="{d}" fill="#14372f" stroke="#32715f" stroke-width=".65"/>'

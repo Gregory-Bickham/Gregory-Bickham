@@ -38,6 +38,8 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('A&B <script>',labels)
         self.assertIn('Unspecified: 1 repositories',labels)
         self.assertFalse(any(x.tag.split('}')[-1]=='script' for x in root.iter()))
+        self.assertIn('animation:decode',labels)
+        self.assertIn('prefers-reduced-motion:no-preference',labels)
 
     def test_collection_and_generation_exclude_private_and_profile(self):
         base=dict(private=False,visibility='public',fork=False,owner={'login':t.OWNER},size=0,default_branch='main',language='Python')

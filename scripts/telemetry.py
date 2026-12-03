@@ -68,7 +68,10 @@ def render(today, counts, repos):
 
 def main():
     today = datetime.now(timezone.utc).date()
-    from scripts.dashboard import write_dashboard
+    if __package__:
+        from scripts.dashboard import write_dashboard
+    else:
+        from dashboard import write_dashboard
     counts, repo_records = collect_snapshot(today)
     repos = len(repo_records)
     svg = render(today, counts, repos)
