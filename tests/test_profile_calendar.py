@@ -1,4 +1,6 @@
 import unittest
+import json
+import os
 from datetime import date,timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -159,13 +161,13 @@ class ProfileCalendarTests(unittest.TestCase):
 
     def test_default_view_fallback_requires_complete_calendar(self):
         with patch.object(c,'fetch_html',side_effect=['<html></html>',fixture()]) as fetch:
-            days=c.fetch_calendar(END)
+            days=c.fetch_html_calendar(END)
             self.assertEqual(len(days),364)
             self.assertEqual(fetch.call_count,2)
 
     def test_split_year_fallback_validates_each_range(self):
         with patch.object(c,'fetch_html',side_effect=['<html></html>','<html></html>',fixture(),fixture()]) as fetch:
-            days=c.fetch_calendar(END)
+            days=c.fetch_html_calendar(END)
             self.assertEqual(len(days),364)
             self.assertEqual(sum(days.values()),1235)
             self.assertEqual(fetch.call_count,4)
@@ -173,7 +175,7 @@ class ProfileCalendarTests(unittest.TestCase):
     def test_no_fallback_for_conflicting_counts(self):
         with patch.object(c,'fetch_html',return_value=fixture(conflict=True)) as fetch:
             with self.assertRaises(c.CalendarError):
-                c.fetch_calendar(END)
+                c.fetch_html_calendar(END)
             self.assertEqual(fetch.call_count,1)
 
     def test_fetch_uses_fixed_anonymous_github_endpoint(self):
@@ -187,12 +189,93 @@ class ProfileCalendarTests(unittest.TestCase):
             def read(self,n): return fixture().encode()
         with patch.object(c.urllib.request,'build_opener') as make:
             make.return_value.open.return_value=Response()
-            days=c.fetch_calendar(END)
+            days=c.fetch_html_calendar(END)
             req=make.return_value.open.call_args.args[0]
             self.assertTrue(req.full_url.startswith('https://github.com/users/Gregory-Bickham/contributions?'))
             self.assertNotIn('Authorization',req.headers)
             self.assertNotIn('Cookie',req.headers)
             self.assertEqual(len(days),364)
+
+def graphql_fixture():
+    rows=[{'date':(START+timedelta(days=i)).isoformat(),'contributionCount':1234 if i==1 else (1 if i==2 else 0)} for i in range(364)]
+    return {'data':{'user':{'contributionsCollection':{'contributionCalendar':{
+        'totalContributions':1235,'weeks':[{'contributionDays':rows[i:i+7]} for i in range(0,364,7)]
+    }}}}}
+
+class GraphQLCalendarTests(unittest.TestCase):
+    def test_graphql_exact_counts_and_window(self):
+        days=c.parse_graphql_calendar(graphql_fixture(),END)
+        self.assertEqual(len(days),364)
+        self.assertEqual(sum(days.values()),1235)
+
+    def test_graphql_rejects_errors_and_missing_structure(self):
+        for payload in ({'errors':[{'message':'SENSITIVE'}]}, {'data':{'user':None}}, []):
+            with self.subTest(payload_type=type(payload)):
+                with self.assertRaises(c.CalendarError):
+                    c.parse_graphql_calendar(payload,END)
+
+    def test_graphql_rejects_duplicate_missing_outside_and_bad_count(self):
+        for problem in ('duplicate','missing','outside','boolean','negative','string'):
+            with self.subTest(problem=problem):
+                payload=graphql_fixture()
+                rows=payload['data']['user']['contributionsCollection']['contributionCalendar']['weeks'][0]['contributionDays']
+                if problem=='duplicate': rows[0]['date']=rows[1]['date']
+                elif problem=='missing': rows.pop()
+                elif problem=='outside': rows[0]['date']='2020-01-01'
+                elif problem=='boolean': rows[0]['contributionCount']=True
+                elif problem=='negative': rows[0]['contributionCount']=-1
+                else: rows[0]['contributionCount']='0'
+                with self.assertRaises(c.CalendarError):
+                    c.parse_graphql_calendar(payload,END)
+
+    def test_graphql_total_must_match_daily_counts(self):
+        payload=graphql_fixture()
+        payload['data']['user']['contributionsCollection']['contributionCalendar']['totalContributions']=42
+        with self.assertRaises(c.CalendarError):
+            c.parse_graphql_calendar(payload,END)
+
+    def test_graphql_requires_repository_installation_token(self):
+        with patch.object(c.urllib.request,'build_opener') as opener:
+            for token in ('','ghp_test','github_pat_test'):
+                with self.assertRaises(c.CalendarError):
+                    c.fetch_graphql_calendar(END,token)
+            opener.assert_not_called()
+
+    def test_graphql_fixed_endpoint_and_aggregate_query_only(self):
+        class Headers:
+            def get_content_type(self): return 'application/json'
+        class Response:
+            status=200
+            headers=Headers()
+            def __enter__(self): return self
+            def __exit__(self,*args): pass
+            def read(self,n): return json.dumps(graphql_fixture()).encode()
+        with patch.object(c.urllib.request,'build_opener') as make:
+            make.return_value.open.return_value=Response()
+            days=c.fetch_graphql_calendar(END,'ghs_fixture')
+            req=make.return_value.open.call_args.args[0]
+            self.assertEqual(req.full_url,'https://api.github.com/graphql')
+            self.assertEqual(req.get_header('Authorization'),'Bearer ghs_fixture')
+            body=json.loads(req.data)
+            self.assertEqual(body['variables']['login'],c.OWNER)
+            self.assertEqual(body['variables']['from'],START.isoformat()+'T00:00:00Z')
+            self.assertEqual(body['variables']['to'],END.isoformat()+'T23:59:59Z')
+            self.assertNotIn('repositories',body['query'])
+            self.assertNotIn('commitContributions',body['query'])
+            self.assertNotIn('restrictedContributionsCount',body['query'])
+            self.assertEqual(len(days),364)
+
+    def test_production_uses_graphql_and_never_html(self):
+        with patch.dict(os.environ,{'FIRST_CONTACT_CALENDAR_TOKEN':'ghs_fixture'}), patch.object(c,'fetch_graphql_calendar',return_value=c.parse_graphql_calendar(graphql_fixture(),END)) as api, patch.object(c,'fetch_html_calendar',side_effect=AssertionError('retired source')) as html:
+            self.assertEqual(len(c.fetch_calendar(END)),364)
+            api.assert_called_once_with(END,'ghs_fixture')
+            html.assert_not_called()
+
+    def test_graphql_failure_does_not_fallback_to_html(self):
+        with patch.dict(os.environ,{'FIRST_CONTACT_CALENDAR_TOKEN':'ghs_fixture'}), patch.object(c,'fetch_graphql_calendar',side_effect=c.CalendarError('GraphQL calendar unavailable')), patch.object(c,'fetch_html_calendar') as html:
+            with self.assertRaises(c.CalendarError):
+                c.fetch_calendar(END)
+            html.assert_not_called()
 
 if __name__=='__main__':
     unittest.main()
