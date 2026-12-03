@@ -29,7 +29,7 @@ try{
     await context.close();
   }
   const context=await browser.newContext();
-  await context.addInitScript(()=>{localStorage.setItem('first-contact-abduction-high-v1','1e5');localStorage.setItem('first-contact-black-vault-v1','x'.repeat(2049));});
+  await context.addInitScript(()=>{if(!sessionStorage.getItem('audit-initialized')){sessionStorage.setItem('audit-initialized','1');localStorage.setItem('first-contact-abduction-high-v1','1e5');localStorage.setItem('first-contact-black-vault-v1','x'.repeat(2049));}});
   const page=await context.newPage();await page.goto(url+'#abduction');assert.equal(await page.locator('#game-high').innerText(),'0');
   await page.goto(url+'#vault');assert.equal(await page.locator('#vault-count').innerText(),'0 / 4');
   await page.evaluate(()=>{localStorage.setItem('first-contact-abduction-high-v1','900');localStorage.setItem('first-contact-black-vault-v1',JSON.stringify({version:1,solved:['relay'],discoveries:[]}));});
