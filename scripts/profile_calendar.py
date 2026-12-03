@@ -48,20 +48,25 @@ class CalendarParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag in ('td','div','rect') and 'ContributionCalendar-day' in (a.get('class') or '').split():
-            if not a.get('data-date') or not a.get('id'):
+            # The calendar layout also contains non-day padding cells.
+            # Only skip cells without both a date and an activity level.
+            if not a.get('data-date') and not a.get('data-level'):
+                return
+            if not a.get('data-date'):
                 raise CalendarError('Missing calendar cell identity')
             try:
                 day = date.fromisoformat(a['data-date'])
             except ValueError:
                 raise CalendarError('Invalid calendar date') from None
-            key = a['id']
-            if day in self.cells or key in self.ids:
+            key = a.get('id')
+            if day in self.cells or (key is not None and key in self.ids):
                 raise CalendarError('Duplicate calendar cell')
             if a.get('data-level') not in ('0','1','2','3','4'):
                 raise CalendarError('Invalid calendar intensity')
             labels = [a[k] for k in ('data-label','aria-label','title') if a.get(k)]
             self.cells[day] = (key, int(a['data-level']), labels)
-            self.ids.add(key)
+            if key is not None:
+                self.ids.add(key)
         elif tag == 'tool-tip' and a.get('for'):
             if self.tip is not None:
                 raise CalendarError('Nested calendar tooltip')
@@ -92,7 +97,7 @@ def parse_range(html, start, end):
         if day not in parser.cells:
             raise CalendarError('Incomplete public calendar')
         key, level, labels = parser.cells[day]
-        candidates = [label_count(v) for v in labels + [parser.tips.get(key,'')]]
+        candidates = [label_count(v) for v in labels + [parser.tips.get(key,'') if key is not None else '']]
         values = {v for v in candidates if v is not None}
         if len(values) != 1:
             raise CalendarError('Missing or conflicting explicit daily count')
