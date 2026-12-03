@@ -69,6 +69,15 @@ class ProfileCalendarTests(unittest.TestCase):
         with self.assertRaises(c.CalendarError):
             c.parse_calendar(html,END)
 
+    def test_alternate_tooltip_count_formats(self):
+        for label in ('December 1st: 1,234 contributions','Contributions: 1,234','1,234','1,234 contributions (December 1st)'):
+            with self.subTest(label=label):
+                self.assertEqual(c.tooltip_count(label),1234)
+
+    def test_multiple_conflicting_phrases_rejected(self):
+        with self.assertRaises(c.CalendarError):
+            c.tooltip_count('2 contributions; 3 contributions')
+
     def test_missing_date_fails(self):
         with self.assertRaises(c.CalendarError):
             c.parse_calendar(fixture(omit=START),END)
