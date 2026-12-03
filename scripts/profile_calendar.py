@@ -21,20 +21,31 @@ ROOT = Path(__file__).resolve().parents[1]
 DAYS = 364
 MAX_BYTES = 2_000_000
 OPT_IN = 'FIRST_CONTACT_PUBLIC_CALENDAR'
-COUNT_LABEL = re.compile(r'(No|[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+) contributions?(?: on .+)?[.]?', re.I)
+COUNT_VALUE = r'(?:No|[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)'
+COUNT_LABEL = re.compile(r'\b('+COUNT_VALUE+r')\s+contributions?\b', re.I)
+REVERSE_LABEL = re.compile(r'\bcontributions?\s*[:=]\s*('+COUNT_VALUE+r')\b', re.I)
 
 class CalendarError(ValueError):
     pass
 
 def label_count(label):
-    match = COUNT_LABEL.fullmatch(' '.join(label.split()))
-    if not match:
+    label=' '.join(label.split())
+    matches=COUNT_LABEL.findall(label)+REVERSE_LABEL.findall(label)
+    if not matches:
         return None
-    value = match.group(1)
-    count = 0 if value.lower() == 'no' else int(value.replace(',', ''))
-    if not 0 <= count <= 1_000_000:
+    counts={0 if v.lower()=='no' else int(v.replace(',','')) for v in matches}
+    if any(not 0 <= n <= 1_000_000 for n in counts):
         raise CalendarError('Contribution count outside accepted bounds')
-    return count
+    if len(counts)!=1:
+        raise CalendarError('Conflicting explicit daily count')
+    return counts.pop()
+
+def tooltip_count(label):
+    # A tooltip linked to a dated cell may consist solely of the exact count.
+    label=' '.join(label.split())
+    if re.fullmatch(COUNT_VALUE,label,re.I):
+        return label_count(label+' contributions')
+    return label_count(label)
 
 class CalendarParser(HTMLParser):
     def __init__(self):
@@ -102,7 +113,9 @@ def parse_range(html, start, end):
         if day not in parser.cells:
             raise CalendarError('Incomplete public calendar')
         key, level, labels = parser.cells[day]
-        candidates = [label_count(v) for v in labels + [parser.tips.get(key,'') if key is not None else '']]
+        candidates = [label_count(v) for v in labels]
+        if key is not None and key in parser.tips:
+            candidates.append(tooltip_count(parser.tips[key]))
         values = {v for v in candidates if v is not None}
         if not values:
             if key is not None and key in parser.tips:
