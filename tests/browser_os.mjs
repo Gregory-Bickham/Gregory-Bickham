@@ -45,6 +45,7 @@ try{
     await page.locator('[data-component="dome"]').click();
     assert.equal(await page.locator('#component-title').innerText(),'Dome');
     assert.equal(await page.locator('[data-component="dome"]').getAttribute('aria-pressed'),'true');
+    await page.locator('#craft-canvas').scrollIntoViewIfNeeded();
     const box=await page.locator('#craft-canvas').boundingBox();
     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
     await page.mouse.down();await page.mouse.move(box.x+box.width/2+25,box.y+box.height/2+10);await page.mouse.up();
