@@ -1,10 +1,12 @@
-name: Anonymous calendar source compatibility
+name: Profile calendar API compatibility
 on:
   pull_request:
     branches: [main]
     paths:
       - scripts/profile_calendar.py
+      - tests/test_profile_calendar.py
       - .github/workflows/calendar-source.yml
+      - .github/workflows/public-telemetry.yml
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,10 +18,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Probe anonymous HTML calendar
-        run: python3 -m scripts.profile_calendar --probe
-      - name: Probe documented GraphQL calendar (read-only repository token)
-        if: always()
+      - name: Verify production GraphQL source and SVG rendering without publication
         env:
           FIRST_CONTACT_CALENDAR_TOKEN: ${{ github.token }}
         run: python3 -m scripts.profile_calendar --probe-graphql
