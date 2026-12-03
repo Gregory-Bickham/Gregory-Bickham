@@ -4,7 +4,7 @@
   if(!ctx||!F){$("game-unavailable").hidden=false;return;}
   const key="first-contact-abduction-high-v1";
   let storage=true,high=0;
-  try{const raw=localStorage.getItem(key);high=F.validHigh(raw===null?0:Number(raw));}catch{storage=false;}
+  try{const raw=localStorage.getItem(key);high=F.validHigh(raw!==null&&/^\d{1,8}$/.test(raw)?Number(raw):0);}catch{storage=false;}
   let state=F.create(1,high), keys=F.controls(), pointers=new Map(), raf=0,last=0,acc=0,sound=false,audio=null;
   let lastHud="", lastStatus="";
   const pad=Array.from(document.querySelectorAll("[data-flight]"));
