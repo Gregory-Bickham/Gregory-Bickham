@@ -145,7 +145,7 @@
   }
   $("star-interactive").hidden=false;
   document.querySelectorAll("[data-map]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.map)));
-  document.querySelectorAll("[data-map-action]").forEach(b=>b.addEventListener("click",()=>{zoom=b.dataset.mapAction==="reset"?1:clamp(zoom+(b.dataset.mapAction==="in"?.25:-.25),1,2);drawMap();$("map-status").textContent=(mode==="celestial"?"Celestial sector":"Public repository constellation")+" / Zoom "+Math.round(zoom*100)+"%. Artistic positions.";}));
+  document.querySelectorAll("[data-map-action]").forEach(b=>b.addEventListener("click",()=>{zoom=b.dataset.mapAction==="reset"?1:clamp(zoom+(b.dataset.mapAction==="in"?.25:-.25),1,2);drawMap();$("map-status").textContent=mode==="repositories"&&repos===null?"Public repository snapshot unavailable.":mode==="repositories"&&repos.length===0?"No public repositories in the published snapshot.":(mode==="celestial"?"Celestial sector":points().length+" of "+repos.length+" public repositories shown")+" / Zoom "+Math.round(zoom*100)+"%. Artistic positions.";}));
   dest.addEventListener("change",()=>{selected=dest.value;inspect();});
   $("select-destination").addEventListener("click",()=>{selected=dest.value;inspect();});
   $("plot-course").addEventListener("click",()=>{const p=selectedPoint();if(!p)return;course=p.id;drawMap();$("navigation-status").textContent="SIMULATION: course plotted to "+p.name+". No physical movement or real navigation.";});
