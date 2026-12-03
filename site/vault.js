@@ -25,6 +25,7 @@
     $("vault-dossiers").replaceChildren();
     if(!state.solved.length)$("vault-dossiers").append(paragraph("No recovered dossiers."));
     for(const code of state.solved){const detail=document.createElement("details"),summary=document.createElement("summary");summary.textContent=dossiers[code][0];detail.append(summary,paragraph(dossiers[code][1]));$("vault-dossiers").append(detail);}
+    $("vault-legacy").replaceChildren();
     if(state.solved.includes("relay")){
       const legacy=document.createElement("details"),title=document.createElement("summary");
       title.textContent="BV-009 / LEGACY INPUT PROTOCOL";
@@ -36,10 +37,10 @@
       let touchSequence=0;
       for(const [label,code] of [["Up","ArrowUp"],["Down","ArrowDown"],["Left","ArrowLeft"],["Right","ArrowRight"],["B","b"],["A","a"]]){
         const button=document.createElement("button");button.type="button";button.textContent=label;
-        button.addEventListener("click",()=>{touchSequence=V.advance(touchSequence,code);if(touchSequence===V.KONAMI.length){touchSequence=0;enter("konami");$("vault-title").focus();}else feedback.textContent="Legacy input received.";});
+        button.addEventListener("click",()=>{touchSequence=V.advance(touchSequence,code);if(touchSequence===V.KONAMI.length){touchSequence=0;enter("konami");$("vault-title").focus();$("vault-feedback").textContent="LEGACY SEQUENCE RECOVERED";}else feedback.textContent="Legacy input received.";});
         panel.append(button);
       }
-      legacy.append(panel,feedback);$("vault-dossiers").append(legacy);
+      legacy.append(panel,feedback);$("vault-legacy").append(legacy);
     }
     $("vault-achievements").replaceChildren();
     for(const [id,name] of Object.entries(achievements))$("vault-achievements").append(paragraph((state.discoveries.includes(id)?"RECOVERED / "+name:"UNIDENTIFIED / Discovery pending")));
