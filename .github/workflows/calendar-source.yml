@@ -1,0 +1,19 @@
+name: Anonymous calendar source compatibility
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/profile_calendar.py
+      - .github/workflows/calendar-source.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 -m scripts.profile_calendar --probe

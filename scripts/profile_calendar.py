@@ -1,0 +1,206 @@
+"""Opt-in mirror of GitHub's anonymous, publicly visible contribution calendar.
+
+No tokens, cookies, repository permissions, third-party endpoints or raw response files.
+GitHub's HTML calendar is not a supported API; fail closed if its format changes.
+"""
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from scripts.dashboard import panel, txt
+
+OWNER = 'Gregory-Bickham'
+ROOT = Path(__file__).resolve().parents[1]
+DAYS = 364
+MAX_BYTES = 2_000_000
+OPT_IN = 'FIRST_CONTACT_PUBLIC_CALENDAR'
+COUNT_LABEL = re.compile(r'(No|[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+) contributions? on .+', re.I)
+
+class CalendarError(ValueError):
+    pass
+
+def label_count(label):
+    match = COUNT_LABEL.fullmatch(' '.join(label.split()))
+    if not match:
+        return None
+    value = match.group(1)
+    count = 0 if value.lower() == 'no' else int(value.replace(',', ''))
+    if not 0 <= count <= 1_000_000:
+        raise CalendarError('Contribution count outside accepted bounds')
+    return count
+
+class CalendarParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.cells = {}
+        self.ids = set()
+        self.tips = {}
+        self.tip = None
+        self.tip_text = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'td' and 'ContributionCalendar-day' in (a.get('class') or '').split():
+            if not a.get('data-date') or not a.get('id'):
+                raise CalendarError('Missing calendar cell identity')
+            try:
+                day = date.fromisoformat(a['data-date'])
+            except ValueError:
+                raise CalendarError('Invalid calendar date') from None
+            key = a['id']
+            if day in self.cells or key in self.ids:
+                raise CalendarError('Duplicate calendar cell')
+            if a.get('data-level') not in ('0','1','2','3','4'):
+                raise CalendarError('Invalid calendar intensity')
+            labels = [a[k] for k in ('data-label','aria-label','title') if a.get(k)]
+            self.cells[day] = (key, int(a['data-level']), labels)
+            self.ids.add(key)
+        elif tag == 'tool-tip' and a.get('for'):
+            if self.tip is not None:
+                raise CalendarError('Nested calendar tooltip')
+            self.tip = a['for']
+            self.tip_text = []
+
+    def handle_data(self, data):
+        if self.tip is not None:
+            self.tip_text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'tool-tip' and self.tip is not None:
+            if self.tip in self.tips:
+                raise CalendarError('Duplicate tooltip identity')
+            self.tips[self.tip] = ''.join(self.tip_text)
+            self.tip = None
+            self.tip_text = []
+
+def parse_calendar(html, end):
+    parser = CalendarParser()
+    parser.feed(html)
+    parser.close()
+    if parser.tip is not None:
+        raise CalendarError('Incomplete tooltip')
+    start = end - timedelta(days=DAYS-1)
+    result = {}
+    for offset in range(DAYS):
+        day = start + timedelta(days=offset)
+        if day not in parser.cells:
+            raise CalendarError('Incomplete public calendar')
+        key, level, labels = parser.cells[day]
+        candidates = [label_count(v) for v in labels + [parser.tips.get(key,'')]]
+        values = {v for v in candidates if v is not None}
+        if len(values) != 1:
+            raise CalendarError('Missing or conflicting explicit daily count')
+        count = values.pop()
+        if (count == 0) != (level == 0):
+            raise CalendarError('Count and intensity disagree')
+        result[day] = count
+    return result
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise CalendarError('Unexpected calendar redirect')
+
+def fetch_calendar(end):
+    start = end - timedelta(days=DAYS-1)
+    query = urllib.parse.urlencode({'from':start.isoformat(),'to':end.isoformat()})
+    url = 'https://github.com/users/' + OWNER + '/contributions?' + query
+    request = urllib.request.Request(url, headers={
+        'User-Agent':'FirstContactPublicCalendar/1.0',
+        'Accept':'text/html',
+        'Accept-Language':'en-US,en;q=0.9',
+        'Cache-Control':'no-cache'})
+    opener = urllib.request.build_opener(NoRedirect())
+    with opener.open(request, timeout=20) as response:
+        if response.status != 200 or response.headers.get_content_type() != 'text/html':
+            raise CalendarError('Unexpected public calendar response')
+        body = response.read(MAX_BYTES+1)
+    if len(body) > MAX_BYTES:
+        raise CalendarError('Public calendar exceeds size limit')
+    return parse_calendar(body.decode('utf-8'),end)
+
+def render_calendar(days):
+    dates = sorted(days)
+    if len(dates) != DAYS or any(d != dates[0]+timedelta(days=i) for i,d in enumerate(dates)):
+        raise CalendarError('Invalid render window')
+    if any(type(n) is not int or not 0 <= n <= 1_000_000 for n in days.values()):
+        raise CalendarError('Invalid render count')
+    total=sum(days.values())
+    active=sum(n>0 for n in days.values())
+    peak=max(days.values(),default=0)
+    tiles=[]
+    for i,day in enumerate(dates):
+        week,row=divmod(i,7)
+        x=48+week*16+row*12
+        y=265+row*13-week*.65
+        n=days[day]
+        height=0 if not n else 12+min(n/max(peak,1),1)*88
+        top=y-height
+        art=f'<path d="M{x:.1f} {y:.1f}l13 -.5 10 7 -13 .5Z" fill="#163c34" stroke="#3b7e6c" stroke-width=".5"/>'
+        if n:
+            art+=f'<path d="M{x:.1f} {top:.1f}l13 -.5v{height:.1f}l-13 .5Z" fill="url(#tower)"/><path d="M{x+13:.1f} {top-.5:.1f}l10 7v{height:.1f}l-10 -7Z" fill="#21695a"/><path d="M{x:.1f} {top:.1f}l13 -.5 10 7 -13 .5Z" fill="#c0ffe7"/>'
+        tiles.append((y,f'<g class="calendar-cell"><title>{day}: {n} publicly visible contributions</title>{art}</g>'))
+    scene=''.join(tile for _,tile in sorted(tiles))
+    craft='''<g class="collector"><path d="M105 154L65 242H165L125 154Z" fill="url(#tractor)"/><ellipse cx="115" cy="132" rx="24" ry="15" fill="#528c80" stroke="#b1ffe3"/><ellipse cx="115" cy="145" rx="55" ry="12" fill="#9bbfbb" stroke="#d2fff2"/><ellipse cx="115" cy="154" rx="20" ry="4" fill="#aaffc9"/><g fill="#e0fff2"><circle cx="85" cy="146" r="2"/><circle cx="99" cy="149" r="2"/><circle cx="131" cy="149" r="2"/><circle cx="145" cy="146" r="2"/></g></g>'''
+    style='''<defs><linearGradient id="tractor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8cffcf" stop-opacity=".65"/><stop offset="1" stop-color="#4dffa7" stop-opacity="0"/></linearGradient><style>@media(prefers-reduced-motion:no-preference){.collector{animation:traverse 12s ease-in-out 2}}@keyframes traverse{0%{transform:translateX(0)}50%{transform:translateX(720px) translateY(-20px)}100%{transform:translateX(0)}}</style></defs>'''
+    art=style+txt(35,80,f'{total:,} CONTRIBUTIONS',24,fill='#b8ffdc')+txt(465,80,f'{active} ACTIVE DAYS',20)+txt(755,80,f'PEAK {peak:,}',20)+scene+craft
+    art+=txt(35,395,f'{dates[0]} — {dates[-1]}  /  364 COMPLETE CALENDAR DAYS',15)
+    art+=txt(35,423,'PUBLIC PROFILE COUNTS ONLY // TOWER HEIGHT RELATIVE TO PEAK',14)
+    art+=txt(35,448,'MAY INCLUDE SHARED ANONYMIZED PRIVATE ACTIVITY; NOT A COMMIT COUNT',13)
+    return panel('Publicly visible profile contribution intelligence','00 / ANOMALOUS SIGNAL INTELLIGENCE',475,art)
+
+def inactive(reason):
+    return panel('Profile calendar mirror inactive','00 / ANOMALOUS SIGNAL INTELLIGENCE',172,
+        txt(500,90,reason,22,'middle')+txt(500,128,'NO CALENDAR COUNTS PUBLISHED',15,'middle'))
+
+def write_calendar(root, enabled, end):
+    if not enabled:
+        svg=inactive('PROFILE CALENDAR MIRROR DISABLED')
+        summary='# Profile contribution intelligence\n\nDisabled by default. No calendar counts published.\n'
+        state='disabled'
+    else:
+        try:
+            days=fetch_calendar(end)
+            svg=render_calendar(days)
+            summary=('# Profile contribution intelligence\n\n'
+                     f'Publicly visible GitHub profile counts, {min(days)} through {max(days)} '
+                     f'(364 complete calendar days).\n\n- Contributions: {sum(days.values())}\n'
+                     f'- Active days: {sum(n>0 for n in days.values())}\n'
+                     f'- Peak daily contributions: {max(days.values())}\n\n'
+                     'May include shared anonymized private activity. This is not a private-only or commit-only count. '
+                     'No private repository metadata is retrieved. No raw response stored.\n')
+            state='ready'
+        except Exception:
+            # Never log response bodies, exception data, tokens, or counts. Do not retain stale aggregates.
+            svg=inactive('PUBLIC CALENDAR TEMPORARILY UNAVAILABLE')
+            summary='# Profile contribution intelligence\n\nPublic source unavailable or unrecognized. No calendar counts published.\n'
+            state='unavailable'
+    ET.fromstring(svg)
+    (root/'assets'/'profile-calendar.svg').write_text(svg,encoding='utf-8')
+    (root/'assets'/'profile-calendar.md').write_text(summary,encoding='utf-8')
+    return state
+
+def main():
+    end=datetime.now(timezone.utc).date()-timedelta(days=1)
+    if sys.argv[1:] == ['--probe']:
+        # Read-only source compatibility check. No counts, dates or raw HTML are written or printed.
+        try:
+            fetch_calendar(end)
+        except Exception:
+            print('Anonymous public calendar source compatibility: unavailable')
+            return 1
+        print('Anonymous public calendar source compatibility: passed')
+        return 0
+    if sys.argv[1:]:
+        return 2
+    state=write_calendar(ROOT,os.getenv(OPT_IN)=='true',end)
+    print('Profile calendar mirror: '+state)
+    return 0
+
+if __name__=='__main__':
+    raise SystemExit(main())

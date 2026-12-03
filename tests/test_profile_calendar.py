@@ -1,0 +1,117 @@
+import unittest
+from datetime import date,timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import xml.etree.ElementTree as ET
+from scripts import profile_calendar as c
+
+END=date(2026,12,2)
+START=END-timedelta(days=363)
+
+def fixture(omit=None, duplicate=False, conflict=False, bad_level=False, missing=False):
+    parts=['<html>']
+    for i in range(364):
+        day=START+timedelta(days=i)
+        if day==omit:
+            continue
+        count=1234 if i==1 else (1 if i==2 else 0)
+        label='No contributions on December 1st.' if count==0 else f'{count:,} contribution'+('s' if count!=1 else '')+' on December 1st.'
+        level=0 if count==0 else 3
+        if bad_level and i==1:
+            level=0
+        attr=' aria-label="1 contribution on December 1st."' if conflict and i==1 else ''
+        cell=f'<td class="ContributionCalendar-day" id="d{i}" data-date="{day}" data-level="{level}"{attr}></td>'
+        parts.append(cell)
+        if duplicate and i==1:
+            parts.append(cell)
+        if not (missing and i==1):
+            parts.append(f'<tool-tip for="d{i}">{label}</tool-tip>')
+    parts.append('<div>PRIVATE_SENTINEL never stored</div></html>')
+    return ''.join(parts)
+
+class ProfileCalendarTests(unittest.TestCase):
+    def test_exact_calendar_and_explicit_counts(self):
+        days=c.parse_calendar(fixture(),END)
+        self.assertEqual(len(days),364)
+        self.assertEqual(sum(days.values()),1235)
+        self.assertEqual(days[START+timedelta(days=1)],1234)
+
+    def test_missing_date_fails(self):
+        with self.assertRaises(c.CalendarError):
+            c.parse_calendar(fixture(omit=START),END)
+
+    def test_duplicate_date_fails(self):
+        with self.assertRaises(c.CalendarError):
+            c.parse_calendar(fixture(duplicate=True),END)
+
+    def test_missing_explicit_count_does_not_infer_from_color(self):
+        with self.assertRaises(c.CalendarError):
+            c.parse_calendar(fixture(missing=True),END)
+
+    def test_conflicting_labels_fail(self):
+        with self.assertRaises(c.CalendarError):
+            c.parse_calendar(fixture(conflict=True),END)
+
+    def test_inconsistent_intensity_fails(self):
+        with self.assertRaises(c.CalendarError):
+            c.parse_calendar(fixture(bad_level=True),END)
+
+    def test_render_and_reduced_motion(self):
+        days=c.parse_calendar(fixture(),END)
+        root=ET.fromstring(c.render_calendar(days))
+        self.assertEqual(len([x for x in root.iter() if x.get('class')=='calendar-cell']),364)
+        self.assertIn('1,235 CONTRIBUTIONS',''.join(root.itertext()))
+        self.assertIn('prefers-reduced-motion:no-preference',''.join(root.itertext()))
+        self.assertNotIn('PRIVATE_SENTINEL',''.join(root.itertext()))
+
+    def test_disabled_never_reads_source_and_replaces_old_data(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'assets').mkdir()
+            (root/'assets/profile-calendar.md').write_text('OLD COUNT')
+            with patch.object(c,'fetch_calendar',side_effect=AssertionError('network prohibited')) as f:
+                self.assertEqual(c.write_calendar(root,False,END),'disabled')
+                f.assert_not_called()
+            self.assertNotIn('OLD COUNT',(root/'assets/profile-calendar.md').read_text())
+            ET.parse(root/'assets/profile-calendar.svg')
+
+    def test_unavailable_clears_stale_counts(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'assets').mkdir()
+            (root/'assets/profile-calendar.md').write_text('OLD COUNT')
+            with patch.object(c,'fetch_calendar',side_effect=ValueError('SECRET_RESPONSE')):
+                self.assertEqual(c.write_calendar(root,True,END),'unavailable')
+            for path in (root/'assets').iterdir():
+                self.assertNotIn('OLD COUNT',path.read_text())
+                self.assertNotIn('SECRET_RESPONSE',path.read_text())
+
+    def test_ready_writes_only_derived_assets(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'assets').mkdir()
+            with patch.object(c,'fetch_calendar',return_value=c.parse_calendar(fixture(),END)):
+                self.assertEqual(c.write_calendar(root,True,END),'ready')
+            self.assertEqual({p.name for p in (root/'assets').iterdir()},
+                {'profile-calendar.svg','profile-calendar.md'})
+            self.assertIn('Contributions: 1235',(root/'assets/profile-calendar.md').read_text())
+            self.assertNotIn('PRIVATE_SENTINEL',(root/'assets/profile-calendar.svg').read_text())
+
+    def test_fetch_uses_fixed_anonymous_github_endpoint(self):
+        class Headers:
+            def get_content_type(self): return 'text/html'
+        class Response:
+            status=200
+            headers=Headers()
+            def __enter__(self): return self
+            def __exit__(self,*args): pass
+            def read(self,n): return fixture().encode()
+        with patch.object(c.urllib.request,'build_opener') as make:
+            make.return_value.open.return_value=Response()
+            days=c.fetch_calendar(END)
+            req=make.return_value.open.call_args.args[0]
+            self.assertTrue(req.full_url.startswith('https://github.com/users/Gregory-Bickham/contributions?'))
+            self.assertNotIn('Authorization',req.headers)
+            self.assertNotIn('Cookie',req.headers)
+            self.assertEqual(len(days),364)
+
+if __name__=='__main__':
+    unittest.main()
