@@ -61,5 +61,17 @@ class DashboardTests(unittest.TestCase):
                     ET.fromstring(output)
             self.assertIn('public-one',(root/'assets/intelligence.md').read_text())
 
+    def test_main_writes_all_six_generated_assets(self):
+        repos=[dict(name='public-one',language='Python')]
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'assets').mkdir()
+            with patch.object(t,'ROOT',root), patch.object(t,'collect_snapshot',return_value=(Counter(),repos)):
+                t.main()
+            self.assertEqual({p.name for p in (root/'assets').iterdir()},
+                {'telemetry.svg','telemetry.md','terrain.svg','constellation.svg','signatures.svg','intelligence.md'})
+            for p in (root/'assets').glob('*.svg'):
+                ET.parse(p)
+            self.assertIn('public-one',(root/'assets/intelligence.md').read_text())
+
 if __name__=='__main__':
     unittest.main()
