@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
-STATIC=('index.html','os.css','os.js','navigation.js')
+STATIC=('index.html','os.css','os.js','navigation.js','flight-core.js','flight.js')
 ART=('insignia.svg','profile-calendar.svg','profile-calendar.md','telemetry.svg','telemetry.md','terrain.svg','constellation.svg','signatures.svg','intelligence.md','engineering.svg')
 ANIMATED=('craft.svg','profile-calendar.svg','telemetry.svg','terrain.svg','constellation.svg','signatures.svg')
 
