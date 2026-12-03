@@ -16,6 +16,12 @@ Exploring software engineering, automation, secure web systems, and unconvention
 
 ## 02 // Operation: Contribution Abduction
 
+<img src="assets/profile-calendar.svg" width="900" alt="Opt-in profile contribution intelligence: see the text report for status and equivalent statistics." />
+
+[Profile contribution intelligence report](assets/profile-calendar.md)
+
+The optional calendar mirror uses GitHub's documented contribution-calendar API with a read-only credential limited to this public profile repository, over 364 complete calendar days. It may include anonymized private contributions if the account owner shares them; it is not a private-only count. Activation requires comparison against the signed-out profile. The independent authored-commit telemetry below remains public-repository-only.
+
 <img src="assets/telemetry.svg" width="900" alt="Public development activity telemetry; see the linked text summary for equivalent data." />
 
 [Public activity summary](assets/telemetry.md) · [Public repositories](https://github.com/Gregory-Bickham?tab=repositories)
