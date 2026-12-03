@@ -1,16 +1,66 @@
-## Hi there 👋
+<div align="center">
 
-<!--
-**Gregory-Bickham/Gregory-Bickham** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+<img src="assets/first-contact.svg" width="900" alt="Project First Contact: a metallic UFO hovers above a desert research facility. Reverse engineer. Develop. Evolve." />
 
-Here are some ideas to get you started:
+# PROJECT: FIRST CONTACT
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+**EXTRATERRESTRIAL SYSTEMS DIVISION // FICTIONAL CREATIVE INTERFACE**
+
+`SIGNAL ACQUIRED` · `SYSTEMS ENGINEERING` · `RESEARCH & DEVELOPMENT`
+
+</div>
+
+## 01 // Intercepted transmission
+
+Exploring software engineering, automation, secure web systems, and unconventional technology concepts. Building with curiosity, precision, and a relentless drive to understand how things work.
+
+## 02 // Operation: Contribution Abduction
+
+<img src="assets/telemetry.svg" width="900" alt="Public development activity telemetry; see the linked text summary for equivalent data." />
+
+[Public activity summary](assets/telemetry.md) · [Public repositories](https://github.com/Gregory-Bickham?tab=repositories)
+
+Telemetry covers authored commits on default branches of owned public, non-fork repositories only, excluding this profile repository. It is not GitHub's official contribution calendar.
+
+## 03 // Research dossiers
+
+<details>
+<summary><b>FC-001 // Systems Engineering</b></summary>
+
+Software engineering, automated verification, secure web systems and infrastructure.
+
+</details>
+
+<details>
+<summary><b>FC-002 // Commercial Technology</b></summary>
+
+E-commerce, independent product development and practical engineering.
+
+[Greg B’ Fishin’](https://gregbfishin.com)
+
+</details>
+
+<details>
+<summary><b>FC-003 // Advanced Research</b></summary>
+
+Speculative aerospace concepts, unconventional physics and fictional extraterrestrial technology. Creative exploration, not a claim of classified access.
+
+</details>
+
+## 04 // Deep-space relay
+
+<div align="center">
+
+<img src="assets/relay.svg" width="900" alt="A spacecraft travels through a glowing deep-space relay. End transmission." />
+
+**THE TECHNOLOGY IS OUT THERE.**
+
+<details>
+<summary>Intercepted transmission // 001</summary>
+
+`46 49 52 53 54 20 43 4F 4E 54 41 43 54`
+
+Signal classification: fictional. Curiosity is the key.
+
+</details>
+</div>
