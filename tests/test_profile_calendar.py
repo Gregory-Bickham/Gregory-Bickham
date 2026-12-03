@@ -95,6 +95,25 @@ class ProfileCalendarTests(unittest.TestCase):
             self.assertIn('Contributions: 1235',(root/'assets/profile-calendar.md').read_text())
             self.assertNotIn('PRIVATE_SENTINEL',(root/'assets/profile-calendar.svg').read_text())
 
+    def test_default_view_fallback_requires_complete_calendar(self):
+        with patch.object(c,'fetch_html',side_effect=['<html></html>',fixture()]) as fetch:
+            days=c.fetch_calendar(END)
+            self.assertEqual(len(days),364)
+            self.assertEqual(fetch.call_count,2)
+
+    def test_split_year_fallback_validates_each_range(self):
+        with patch.object(c,'fetch_html',side_effect=['<html></html>','<html></html>',fixture(),fixture()]) as fetch:
+            days=c.fetch_calendar(END)
+            self.assertEqual(len(days),364)
+            self.assertEqual(sum(days.values()),1235)
+            self.assertEqual(fetch.call_count,4)
+
+    def test_no_fallback_for_conflicting_counts(self):
+        with patch.object(c,'fetch_html',return_value=fixture(conflict=True)) as fetch:
+            with self.assertRaises(c.CalendarError):
+                c.fetch_calendar(END)
+            self.assertEqual(fetch.call_count,1)
+
     def test_fetch_uses_fixed_anonymous_github_endpoint(self):
         class Headers:
             def get_content_type(self): return 'text/html'
