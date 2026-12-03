@@ -56,6 +56,7 @@
     for(const [id,value] of Object.entries({score:state.score,high:state.high,level:state.level,time:Math.ceil(state.remaining),hull:state.hull}))$("game-"+id).textContent=String(value);
     $("game-energy").value=Math.round(state.energy);
     $("game-start").disabled=state.status!=="ready";
+    $("game-clear").disabled=["running","paused"].includes(state.status);
     $("game-pause").disabled=!["running","paused"].includes(state.status);
     $("game-pause").textContent=state.status==="paused"?"Resume":"Pause";
     pad.forEach(b=>b.disabled=state.status!=="running");
