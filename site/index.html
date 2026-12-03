@@ -11,6 +11,7 @@
 <link rel="icon" href="assets/insignia.svg" type="image/svg+xml">
 <link rel="stylesheet" href="os.css">
 <script defer src="os.js"></script>
+<script defer src="navigation.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to command interface</a>
@@ -20,13 +21,14 @@
 </header>
 <div class="layout">
 <aside class="sidebar">
-<p class="eyebrow">COMMAND MODULES / 004</p>
+<p class="eyebrow">COMMAND MODULES / 005</p>
 <nav aria-label="Command modules">
 <a href="#command" data-module="command"><span aria-hidden="true">01</span> Command center</a>
 <a href="#telemetry" data-module="telemetry"><span aria-hidden="true">02</span> Live telemetry</a>
 <a href="#archives" data-module="archives"><span aria-hidden="true">03</span> Research archives</a>
 <a href="#craft" data-module="craft"><span aria-hidden="true">04</span> Craft systems</a>
 <a href="#terminal" data-module="terminal"><span aria-hidden="true">05</span> System terminal</a>
+<a href="#stars" data-module="stars"><span aria-hidden="true">06</span> Star navigation</a>
 </nav>
 <div class="sidebar-note"><p class="eyebrow">TRANSMISSION STATUS</p><p>Public creative interface. No real security clearance, credentials or classified access.</p><a href="https://github.com/Gregory-Bickham">Return to GitHub profile</a></div>
 </aside>
@@ -80,8 +82,17 @@
 <section id="craft" class="module" aria-labelledby="craft-title">
 <div class="section-head"><div><p class="eyebrow">MODULE 04 / ENGINEERING</p><h2 id="craft-title" tabindex="-1">Craft systems</h2></div><span class="tag">SIMULATION ONLY</span></div>
 <img src="assets/craft.svg" alt="Conceptual saucer diagram with radar and tractor beam." loading="lazy">
+<div id="craft-interactive" hidden>
+<div class="section-head"><div><p class="eyebrow">HANGAR / LIVE MODEL</p><h3>FC-001 / Interactive spacecraft inspection</h3></div><span class="tag">LOCAL 3D RENDER</span></div>
+<p id="craft-instructions">Drag to rotate, or use the labeled rotation controls. Select a component below for a fictional inspection report.</p>
+<div class="simulation-stage"><canvas id="craft-canvas" width="960" height="540" role="img" aria-label="Rotatable three-dimensional fictional saucer" aria-describedby="craft-instructions craft-readout"></canvas></div>
+<div class="control-bank" aria-label="Spacecraft inspection controls"><button type="button" data-craft="left">Rotate left</button><button type="button" data-craft="right">Rotate right</button><button type="button" data-craft="up">Tilt up</button><button type="button" data-craft="down">Tilt down</button><button type="button" data-craft="in">Zoom in</button><button type="button" data-craft="out">Zoom out</button><button type="button" data-craft="reset">Reset view</button></div>
+<p id="craft-readout" class="notice" role="status">Default observation angle.</p>
+<div class="control-bank" id="component-controls" aria-label="Select fictional component"><button type="button" data-component="hull" aria-pressed="true">Hull</button><button type="button" data-component="dome" aria-pressed="false">Dome</button><button type="button" data-component="ring" aria-pressed="false">Signal ring</button><button type="button" data-component="core" aria-pressed="false">Collector core</button></div>
+<article class="inspection" aria-labelledby="component-title"><h3 id="component-title">Hull</h3><p id="component-report">Fictional outer shell; no verified engineering specifications.</p></article>
+</div>
 <div class="systems">
-<article><h3>01 / Navigation array</h3><p>Simulated orbital field. The interactive star map is reserved for a later increment.</p></article>
+<article><h3>01 / Navigation array</h3><p>Simulated orbital field. <a href="#stars">Open the interactive star map.</a></p></article>
 <article><h3>02 / Signal collector</h3><p>Fictional tractor beam visualizing development activity. Not a real propulsion mechanism.</p></article>
 <article><h3>03 / Research module</h3><p>Concept art and descriptive instruments, not build instructions or verified aerospace technology.</p></article>
 </div>
@@ -93,6 +104,21 @@
 <form id="terminal-form" hidden><label for="terminal-input">first-contact@command:~$</label><div class="terminal-entry"><input id="terminal-input" type="text" maxlength="80" autocomplete="off" spellcheck="false" required><button type="submit">Execute</button></div></form>
 <div class="quick" id="terminal-shortcuts" hidden><button type="button" data-command="help">help</button><button type="button" data-command="status">status</button><button type="button" data-command="telemetry">telemetry</button><button type="button" data-command="clear">clear</button></div>
 </div>
+</section>
+<section id="stars" class="module" aria-labelledby="stars-title">
+<div class="section-head"><div><p class="eyebrow">MODULE 06 / ASTROMETRICS</p><h2 id="stars-title" tabindex="-1">Star navigation</h2></div><span class="tag">FICTIONAL COORDINATES</span></div>
+<p>Explore the First Contact universe and the separate public repository constellation. Celestial positions, distances and navigation states are artistic simulations, not astronomical measurements.</p>
+<div id="star-interactive" hidden>
+<div class="control-bank"><button type="button" data-map="celestial" aria-pressed="true">Celestial sector</button><button type="button" data-map="repositories" aria-pressed="false">Public repositories</button><button type="button" data-map-action="in">Zoom in</button><button type="button" data-map-action="out">Zoom out</button><button type="button" data-map-action="reset">Reset map</button></div>
+<div class="simulation-stage"><svg id="star-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" role="img" aria-label="Selected fictional star sector or public repository constellation"></svg></div>
+<p id="map-status" class="notice" role="status">Celestial sector ready.</p>
+<label for="destination">Select destination</label><select id="destination"></select>
+<div class="control-bank"><button type="button" id="select-destination">Inspect destination</button><button type="button" id="plot-course">Plot simulated course</button><button type="button" id="scan-sector">Scan simulated sector</button></div>
+<article class="inspection" aria-labelledby="destination-title"><h3 id="destination-title">First Contact Station</h3><p id="destination-report">Fictional research station.</p><a id="repository-link" hidden>Open public repository</a></article>
+<p id="navigation-status" class="notice" role="status">Navigation idle. No real-world systems connected.</p>
+</div>
+<noscript><p>Interactive navigation requires JavaScript. The public repository constellation and reports remain available below.</p></noscript>
+<figure><img src="assets/constellation.svg" alt="Public repository constellation, with text equivalent below." loading="lazy"><figcaption><a href="assets/intelligence.md">Public repository intelligence report</a></figcaption></figure>
 </section>
 <footer><p>PROJECT FIRST CONTACT // CREATIVE EXPERIENCE</p><p>THE TECHNOLOGY IS OUT THERE.</p><a href="https://github.com/Gregory-Bickham/Gregory-Bickham">Public source repository</a></footer>
 </main>
