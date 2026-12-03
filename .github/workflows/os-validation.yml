@@ -35,3 +35,4 @@ jobs:
           node tests/browser_os.mjs
           node tests/browser_flight.mjs
           node tests/browser_vault.mjs
+          node tests/browser_audit.mjs

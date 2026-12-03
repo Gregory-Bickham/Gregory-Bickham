@@ -57,6 +57,7 @@
     boot.hidden = false;
     sections.forEach(section => { section.hidden = true; });
   }
+  document.querySelector(".skip").addEventListener("click",event=>{event.preventDefault();$("main").focus();});
   $("enter").addEventListener("click", () => navigate("command"));
   $("skip-boot").addEventListener("click", () => navigate("command"));
   window.addEventListener("hashchange", () => {

@@ -30,11 +30,16 @@ def window(text):
         raise ValueError('Incorrect date window')
     return start.isoformat(),end.isoformat()
 
+def read_public_report(path):
+    if not path.is_file() or path.is_symlink() or path.stat().st_size>2_000_000:
+        raise ValueError("Invalid public report")
+    return path.read_text(encoding="utf-8")
+
 def snapshot(root):
     profile={'state':'unavailable'}
     public={'state':'unavailable'}
     try:
-        text=(root/'assets/profile-calendar.md').read_text()
+        text=read_public_report(root/'assets/profile-calendar.md')
         if 'Disabled by default. No calendar counts published.' in text:
             profile={'state':'disabled'}
         else:
@@ -45,10 +50,10 @@ def snapshot(root):
             if not (active<=n and peak<=n and n<=active*peak and (n==0)==(active==0)):
                 raise ValueError('Inconsistent calendar aggregates')
             profile={'state':'ready','start':start,'end':end,'contributions':n,'active_days':active,'peak':peak}
-    except (OSError,ValueError):
+    except (OSError,UnicodeError,ValueError):
         pass
     try:
-        text=(root/'assets/telemetry.md').read_text()
+        text=read_public_report(root/'assets/telemetry.md')
         start,end=window(text)
         n=exact_number(text,'Authored commits',364_000_000)
         days=exact_number(text,'Active days',364)

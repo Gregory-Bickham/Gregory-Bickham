@@ -31,7 +31,12 @@ try{
     assert.equal(await page.locator('#vault-count').innerText(),'4 / 4');assert.equal(await page.locator('#vault-clearance').innerText(),'First Contact director');
     assert.equal(await page.locator('#vault-dossiers details').count(),4);assert(await page.locator('#vault-form').isHidden());
     await page.locator('#vault-dossiers summary').last().click();assert((await page.locator('#vault-dossiers').innerText()).includes('FINAL TRANSMISSION'));
+    await page.locator('#vault-legacy summary').click();
+    assert((await page.locator('#vault-legacy').innerText()).includes('circa 1986'));
+    for(const label of ['Up','Up','Down','Down','Left','Right','Left','Right','B','A'])await page.getByRole('group',{name:'Legacy input panel'}).getByRole('button',{name:label,exact:true}).click();
+    assert.equal(await page.locator('#vault-discoveries').innerText(),'3 / 3');
     await page.reload();assert.equal(await page.locator('#vault-count').innerText(),'4 / 4');
+    assert.equal(await page.locator('#vault-discoveries').innerText(),'3 / 3');
     await page.locator('#vault-reset').click();await page.locator('#vault-reset-no').click();assert.equal(await page.locator('#vault-count').innerText(),'4 / 4');
     await page.locator('#vault-reset').click();await page.locator('#vault-reset-yes').click();assert.equal(await page.locator('#vault-count').innerText(),'0 / 4');
     assert.equal(await page.evaluate(()=>localStorage.getItem('first-contact-black-vault-v1')),null);

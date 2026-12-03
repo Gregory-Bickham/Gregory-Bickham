@@ -37,3 +37,7 @@ See [SITE.md](SITE.md). The allowlisted site now includes two local flight scrip
 ## PR #7 BLACK VAULT
 
 See [SITE.md](SITE.md). Two allowlisted local scripts implement the public puzzle state and interface. Node core tests and disposable loopback browser checks cover progression, hidden commands and discovery persistence. The archive is not a real security boundary. No new credentials, APIs, infrastructure or tracking.
+
+## Final audit and maintenance
+
+See [CONTINUITY.md](CONTINUITY.md) for the accepted baseline, owner-controlled gates, cost assumptions and residual limits. The Legacy Input Protocol becomes discoverable after the first recovered transmission; the button panel provides equivalent touch input without revealing the sequence. The final audit adds static asset and CSP checks, report size/symlink validation, bounded local storage decoding, navigation/skip focus, and tablet sizing. All core game/archive tests now run in the Pages build as well as read-only CI. No new external dependencies or hosted operations. The audit does not claim exhaustive security or accessibility certification.
