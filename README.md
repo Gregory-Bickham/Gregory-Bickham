@@ -20,7 +20,7 @@ Exploring software engineering, automation, secure web systems, and unconvention
 
 [Profile contribution intelligence report](assets/profile-calendar.md)
 
-The optional calendar mirror uses only publicly visible GitHub profile counts over 364 complete calendar days. It may include anonymized private contributions if the account owner shares them; it is not a private-only count. The independent authored-commit telemetry below remains public-repository-only.
+The optional calendar mirror uses GitHub's documented contribution-calendar API with a read-only credential limited to this public profile repository, over 364 complete calendar days. It may include anonymized private contributions if the account owner shares them; it is not a private-only count. Activation requires comparison against the signed-out profile. The independent authored-commit telemetry below remains public-repository-only.
 
 <img src="assets/telemetry.svg" width="900" alt="Public development activity telemetry; see the linked text summary for equivalent data." />
 
