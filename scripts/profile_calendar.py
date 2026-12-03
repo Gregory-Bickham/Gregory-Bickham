@@ -47,7 +47,7 @@ class CalendarParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag == 'td' and 'ContributionCalendar-day' in (a.get('class') or '').split():
+        if tag in ('td','div','rect') and 'ContributionCalendar-day' in (a.get('class') or '').split():
             if not a.get('data-date') or not a.get('id'):
                 raise CalendarError('Missing calendar cell identity')
             try:
@@ -80,15 +80,14 @@ class CalendarParser(HTMLParser):
             self.tip = None
             self.tip_text = []
 
-def parse_calendar(html, end):
+def parse_range(html, start, end):
     parser = CalendarParser()
     parser.feed(html)
     parser.close()
     if parser.tip is not None:
         raise CalendarError('Incomplete tooltip')
-    start = end - timedelta(days=DAYS-1)
     result = {}
-    for offset in range(DAYS):
+    for offset in range((end-start).days+1):
         day = start + timedelta(days=offset)
         if day not in parser.cells:
             raise CalendarError('Incomplete public calendar')
@@ -103,14 +102,17 @@ def parse_calendar(html, end):
         result[day] = count
     return result
 
+def parse_calendar(html, end):
+    return parse_range(html,end-timedelta(days=DAYS-1),end)
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise CalendarError('Unexpected calendar redirect')
 
-def fetch_calendar(end):
-    start = end - timedelta(days=DAYS-1)
-    query = urllib.parse.urlencode({'from':start.isoformat(),'to':end.isoformat()})
-    url = 'https://github.com/users/' + OWNER + '/contributions?' + query
+def fetch_html(start=None, end=None):
+    url = 'https://github.com/users/' + OWNER + '/contributions'
+    if start is not None:
+        url += '?' + urllib.parse.urlencode({'from':start.isoformat(),'to':end.isoformat()})
     request = urllib.request.Request(url, headers={
         'User-Agent':'FirstContactPublicCalendar/1.0',
         'Accept':'text/html',
@@ -123,7 +125,28 @@ def fetch_calendar(end):
         body = response.read(MAX_BYTES+1)
     if len(body) > MAX_BYTES:
         raise CalendarError('Public calendar exceeds size limit')
-    return parse_calendar(body.decode('utf-8'),end)
+    return body.decode('utf-8')
+
+def fetch_calendar(end):
+    start=end-timedelta(days=DAYS-1)
+    # GitHub's undocumented fragment can interpret cross-year bounds differently.
+    # Each alternate request must independently pass strict date/count validation.
+    try:
+        return parse_range(fetch_html(start,end),start,end)
+    except CalendarError as exc:
+        if str(exc) != 'Incomplete public calendar':
+            raise
+    try:
+        return parse_range(fetch_html(),start,end)
+    except CalendarError as exc:
+        if str(exc) != 'Incomplete public calendar':
+            raise
+    if start.year == end.year:
+        raise CalendarError('Incomplete public calendar')
+    boundary=date(start.year,12,31)
+    first=parse_range(fetch_html(start,boundary),start,boundary)
+    second=parse_range(fetch_html(boundary+timedelta(days=1),end),boundary+timedelta(days=1),end)
+    return {**first,**second}
 
 def render_calendar(days):
     dates = sorted(days)
