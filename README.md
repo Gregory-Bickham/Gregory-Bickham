@@ -22,7 +22,28 @@ Exploring software engineering, automation, secure web systems, and unconvention
 
 Telemetry covers authored commits on default branches of owned public, non-fork repositories only, excluding this profile repository. It is not GitHub's official contribution calendar.
 
-## 03 // Research dossiers
+## 03 // Extraterrestrial intelligence network
+
+<img src="assets/terrain.svg" width="900" alt="Isometric terrain showing public authored commits by day; the data summary provides a text alternative." />
+
+<img src="assets/constellation.svg" width="900" alt="Orbital constellation of owned public repositories, numbered to match the legend." />
+
+<img src="assets/signatures.svg" width="900" alt="Primary programming language counts per owned public repository." />
+
+[Text intelligence report](assets/intelligence.md) · [Public activity summary](assets/telemetry.md)
+
+<img src="assets/engineering.svg" width="900" alt="Original insignias for systems engineering, automated verification, and research and development. Decorative, not certifications." />
+
+<details>
+<summary>Intercepted transmission // 002</summary>
+
+`VJG VGEJPQNQIA KU QWV VJGTG`
+
+Decoder hint: shift each letter two places back.
+
+</details>
+
+## 04 // Research dossiers
 
 <details>
 <summary><b>FC-001 // Systems Engineering</b></summary>
@@ -47,7 +68,7 @@ Speculative aerospace concepts, unconventional physics and fictional extraterres
 
 </details>
 
-## 04 // Deep-space relay
+## 05 // Deep-space relay
 
 <div align="center">
 
