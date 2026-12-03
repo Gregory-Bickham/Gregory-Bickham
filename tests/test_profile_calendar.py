@@ -55,6 +55,20 @@ class ProfileCalendarTests(unittest.TestCase):
         with self.assertRaises(c.CalendarError):
             c.parse_calendar(html,END)
 
+    def test_explicit_numeric_attribute_without_tooltip(self):
+        html=fixture(missing=True).replace('id="d1"','id="d1" data-count="1234"')
+        self.assertEqual(c.parse_calendar(html,END)[START+timedelta(days=1)],1234)
+
+    def test_conflicting_numeric_attribute_fails(self):
+        html=fixture().replace('id="d1"','id="d1" data-count="2"')
+        with self.assertRaises(c.CalendarError):
+            c.parse_calendar(html,END)
+
+    def test_malformed_numeric_attribute_fails(self):
+        html=fixture().replace('id="d1"','id="d1" data-count="invalid"')
+        with self.assertRaises(c.CalendarError):
+            c.parse_calendar(html,END)
+
     def test_missing_date_fails(self):
         with self.assertRaises(c.CalendarError):
             c.parse_calendar(fixture(omit=START),END)
