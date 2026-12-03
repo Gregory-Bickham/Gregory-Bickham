@@ -118,8 +118,8 @@
     log.scrollTop=log.scrollHeight;
   }
   const commands = {
-    help: () => "help | status | telemetry | archive | craft | stars | signal | clear\nAll commands are fictional and local.",
-    status: () => "[OK] Local interface operational. No authentication or remote shell.",
+    help: () => "help | status | telemetry | archive | craft | stars | signal | clear\nCommand modules standing by.",
+    status: () => "[OK] Command interface operational. Local console ready.",
     telemetry: () => snapshot?.profile?.state==="ready" ? number.format(snapshot.profile.contributions)+" published profile contributions over "+snapshot.profile.start+" to "+snapshot.profile.end+" UTC." : "Profile snapshot unavailable or disabled.",
     archive: () => {navigate("archives");return "Research archive opened.";},
     craft: () => {navigate("craft");return "Craft systems opened.";},
