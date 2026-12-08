@@ -1,6 +1,6 @@
 # Public activity telemetry
 
-UTC period: 2025-12-08 through 2026-12-06.
+UTC period: 2025-12-10 through 2026-12-08.
 
 - Authored commits: 0
 - Active days: 0
