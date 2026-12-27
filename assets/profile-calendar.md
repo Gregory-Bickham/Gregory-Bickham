@@ -1,6 +1,6 @@
 # Profile contribution intelligence
 
-GitHub profile calendar counts from a repository-limited API viewer, 2025-12-25 through 2026-12-23 (364 complete calendar days).
+GitHub profile calendar counts from a repository-limited API viewer, 2025-12-28 through 2026-12-26 (364 complete calendar days).
 
 - Contributions: 615
 - Active days: 16
