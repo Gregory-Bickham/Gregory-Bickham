@@ -1,6 +1,6 @@
 # Extraterrestrial intelligence — public signals
 
-UTC snapshot: 2026-12-30.
+UTC snapshot: 2027-01-01.
 
 - Authored commits: 0
 - Active days: 0
